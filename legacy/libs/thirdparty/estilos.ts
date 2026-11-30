@@ -1,4 +1,5 @@
 import createCache from "@emotion/cache";
+import { serializeStyles } from "@emotion/serialize";
 import { useTheme } from "@mui/material/styles";
 import { createMakeAndWithStyles } from "tss-react";
 
@@ -17,6 +18,18 @@ const cacheMakeStyles = createCache({ key: "qmk", prepend: false });
 const { makeStyles: tssMakeStyles } = createMakeAndWithStyles({ useTheme, cache: cacheMakeStyles });
 
 const esObjeto = (v: unknown): v is Estilos => typeof v === "object" && v !== null && !Array.isArray(v);
+
+// JSS permitía estilos globales con la clave "@global" (core/Container.style.js define así las
+// barras de scroll de toda la app); tss-react no la entiende y la convertiría en una clase que
+// nadie usa. Se insertan como CSS global en la caché, igual que el componente <Global> de emotion.
+const globalesInsertados = new Set<string>();
+
+export const insertarGlobales = (globales: Estilos): void => {
+  const serializado = serializeStyles([globales as never], cacheMakeStyles.registered);
+  if (globalesInsertados.has(serializado.name)) return;
+  globalesInsertados.add(serializado.name);
+  cacheMakeStyles.insert("", serializado, cacheMakeStyles.sheet, false);
+};
 
 // JSS permitía referenciar otra regla con `$nombre` ("&$disabled"); en tss-react es `.${classes.nombre}`
 export const traducirReferencias = (estilos: Estilos, clases: Record<string, string>): Estilos =>
@@ -41,12 +54,19 @@ export const normalizarReglas = (estilos: unknown): Estilos =>
 // su hoja con las reglas en orden. Un nombre único por makeStyles evita compartir clases.
 let contadorHojas = 0;
 
+const extraerGlobales = (estilos: unknown): unknown => {
+  if (!esObjeto(estilos) || !("@global" in estilos)) return estilos;
+  const { "@global": globales, ...reglas } = estilos;
+  if (esObjeto(globales)) insertarGlobales(globales);
+  return reglas;
+};
+
 export const makeStyles = (definicion: DefinicionEstilos, opciones: { name?: string } = {}) => {
   contadorHojas += 1;
   const nombre = opciones.name ? `${opciones.name}${contadorHojas}` : `h${contadorHojas}`;
   const useTss = tssMakeStyles({ name: nombre })((theme, _params, clases) =>
     traducirReferencias(
-      normalizarReglas(typeof definicion === "function" ? definicion(theme) : definicion),
+      normalizarReglas(extraerGlobales(typeof definicion === "function" ? definicion(theme) : definicion)),
       clases as Record<string, string>,
     ) as never,
   );

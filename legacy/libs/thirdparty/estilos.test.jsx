@@ -75,4 +75,20 @@ describe("makeStyles sobre tss-react", () => {
     const { getByTestId } = render(<ThemeProvider theme={theme}><Boton /><Adorno /></ThemeProvider>);
     expect(getComputedStyle(getByTestId("adorno")).backgroundColor).toBe("rgb(153, 226, 206)");
   });
+
+  test("@global (barras de scroll de core/Container) se inserta como CSS global", () => {
+    const useContainer = makeStyles(() => ({
+      "@global": {
+        "*::-webkit-scrollbar": { width: "10px" },
+        "*::-webkit-scrollbar-thumb": { borderRadius: "5px", background: "rgb(1, 2, 3)" },
+      },
+      root: { display: "flex" },
+    }));
+    const Container = () => { const c = useContainer(); return <div className={c.root}>c</div>; };
+    render(<ThemeProvider theme={theme}><Container /></ThemeProvider>);
+    const css = [...document.querySelectorAll("style[data-emotion^='qmk']")].map(s => s.textContent).join("\n");
+    expect(css).toMatch(/(^|\})\s*\*::-webkit-scrollbar\{width:10px;\}/);
+    expect(css).toMatch(/\*::-webkit-scrollbar-thumb\{border-radius:5px;background:rgb\(1, 2, 3\);\}/);
+    expect(css).not.toMatch(/@global/);
+  });
 });

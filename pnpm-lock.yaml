@@ -2373,6 +2373,9 @@ importers:
       '@emotion/react':
         specifier: ^11.11.0
         version: 11.14.0(@types/react@19.2.17)(react@19.2.8)
+      '@emotion/serialize':
+        specifier: ^1.3.3
+        version: 1.3.3
       '@emotion/styled':
         specifier: ^11.11.0
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.2.17)(react@19.2.8))(@types/react@19.2.17)(react@19.2.8)
