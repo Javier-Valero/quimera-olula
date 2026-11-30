@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react";
-import { traducirReferencias } from "./estilos";
+import { normalizarReglas, traducirReferencias } from "./estilos";
 import { Button, CacheProvider, createCache, createTheme, makeStyles, ThemeProvider } from "./index";
 
 const theme = createTheme({ palette: { primary: { main: "#123456" } } });
@@ -40,6 +40,28 @@ describe("makeStyles sobre tss-react", () => {
     const ultimaMui = estilos.map(s => s.dataset.emotion).lastIndexOf("css");
     const primeraQmk = estilos.map(s => s.dataset.emotion).indexOf("qmk");
     expect(primeraQmk).toBeGreaterThan(ultimaMui);
+    expect(errores).not.toHaveBeenCalled();
+  });
+
+  test("reglas null/undefined/no objeto se tratan como vacías, como en JSS", () => {
+    expect(normalizarReglas({ root: null, overrides: undefined, boton: "x", ok: { color: "red" } })).toEqual({
+      root: {},
+      overrides: {},
+      boton: {},
+      ok: { color: "red" },
+    });
+    expect(normalizarReglas(undefined)).toEqual({});
+  });
+
+  test("renderiza con los estilos de BaseField (root: null, overrides del tema sin definir)", () => {
+    const errores = vi.spyOn(console, "error");
+    const useCampo = makeStyles(t => ({ root: null, overrides: t.overrides }));
+    const Campo = () => {
+      const classes = useCampo();
+      return <input className={classes.root} data-testid="campo" />;
+    };
+    const { getByTestId } = render(<ThemeProvider theme={theme}><Campo /></ThemeProvider>);
+    expect(getByTestId("campo").className).toMatch(/qmk-/);
     expect(errores).not.toHaveBeenCalled();
   });
 });

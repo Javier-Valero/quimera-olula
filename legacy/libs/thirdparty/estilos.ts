@@ -27,10 +27,17 @@ export const traducirReferencias = (estilos: Estilos, clases: Record<string, str
     ]),
   );
 
+// JSS aceptaba reglas con valor null/undefined (p. ej. `root: null` o `overrides: theme.overrides`
+// cuando el tema no lo define) y las ignoraba; tss-react necesita un objeto por regla
+export const normalizarReglas = (estilos: unknown): Estilos =>
+  esObjeto(estilos)
+    ? Object.fromEntries(Object.entries(estilos).map(([regla, valor]) => [regla, esObjeto(valor) ? valor : {}]))
+    : {};
+
 export const makeStyles = (definicion: DefinicionEstilos, opciones: { name?: string } = {}) => {
   const useTss = tssMakeStyles({ name: opciones.name })((theme, _params, clases) =>
     traducirReferencias(
-      typeof definicion === "function" ? definicion(theme) : definicion,
+      normalizarReglas(typeof definicion === "function" ? definicion(theme) : definicion),
       clases as Record<string, string>,
     ) as never,
   );
