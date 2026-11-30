@@ -1,5 +1,6 @@
 import { EstadoEtiqueta } from "#/comun/diseño.ts";
-import { MetaModelo, plugin } from "@olula/lib/dominio.ts";
+import { Criteria } from "@olula/lib/diseño.ts";
+import { criteriaDefecto, MetaModelo, plugin } from "@olula/lib/dominio.ts";
 import {
     CambiosLote,
     FormEtiquetaLote,
@@ -157,3 +158,22 @@ export const queryEtiquetaLote = (opciones: OpcionesEtiquetaLote): string => {
 
 /** Nombre del PDF de etiquetas (el que da el servidor). */
 export const nombreEtiquetaLote = (id: string): string => `etiqueta-lote-${id}.pdf`;
+
+/** Los lotes de un artículo, por código (para elegir uno en una línea de albarán). */
+export const criteriaLotesArticulo = (sku: string): Criteria => ({
+    ...criteriaDefecto,
+    filtro: [["sku", "=", sku]],
+    orden: ["id", "ASC"],
+});
+
+/** «Código · caduca dd/mm/aaaa · N en almacén» (la caducidad, si la tiene). */
+export const descripcionOpcionLote = (lote: Pick<Lote, "id" | "caducidad" | "enAlmacen">): string =>
+    [
+        lote.id,
+        lote.caducidad ? `caduca ${fechaDdMmAaaa(lote.caducidad)}` : "",
+        `${formatearCantidad(lote.enAlmacen) || "0"} en almacén`,
+    ].filter(Boolean).join(" · ");
+
+/** Opciones de un desplegable de lotes. */
+export const opcionesLote = (lotes: Pick<Lote, "id" | "caducidad" | "enAlmacen">[]) =>
+    lotes.map((lote) => ({ valor: lote.id, descripcion: descripcionOpcionLote(lote) }));

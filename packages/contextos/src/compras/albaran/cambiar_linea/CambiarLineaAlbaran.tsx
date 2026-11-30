@@ -11,6 +11,7 @@ import { Albaran, LineaAlbaran } from "../diseño.ts";
 import { lineaDePedido, metaLineaAlbaran, modeloLineaAlbaran } from "../dominio.ts";
 import { patchLineaAlbaran } from "../infraestructura.ts";
 import "./CambiarLineaAlbaran.css";
+import { LotesLineaAlbaran } from "./LotesLineaAlbaran.tsx";
 
 export const CambiarLineaAlbaran = ({
     albaran,
@@ -24,10 +25,14 @@ export const CambiarLineaAlbaran = ({
     const inicial = useMemo(() => modeloLineaAlbaran(linea), [linea]);
     const { modelo, uiProps, valido, set } = useModelo(metaLineaAlbaran, inicial);
 
+    const porLotes = linea.porLotes;
+
     const cambiar_ = useCallback(async () => {
-        await patchLineaAlbaran(albaran.id, linea.id, modelo);
+        // Por lotes, la cantidad es la suma de los lotes: no se manda.
+        const { cantidad: _cantidad, ...sinCantidad } = modelo;
+        await patchLineaAlbaran(albaran.id, linea.id, porLotes ? sinCantidad : modelo);
         publicar("linea_cambiada", linea.id);
-    }, [modelo, albaran.id, linea.id, publicar]);
+    }, [modelo, porLotes, albaran.id, linea.id, publicar]);
 
     const cancelar_ = useCallback(
         () => publicar("cambio_de_linea_cancelado"),
@@ -62,7 +67,7 @@ export const CambiarLineaAlbaran = ({
                         onChange={(cambios) => set({ ...modelo, ...cambios })}
                         bloqueado={lineaDePedido(linea)}
                     />
-                    <QInput label="Cantidad" {...uiProps("cantidad")} />
+                    <QInput label="Cantidad" {...uiProps("cantidad")} soloLectura={porLotes} />
                     <QInput label="Coste unitario" {...uiProps("pvpUnitario")} />
 
                     <div className="mostrar-mas-fila">
@@ -85,6 +90,7 @@ export const CambiarLineaAlbaran = ({
                         </>
                     )}
                 </quimera-formulario>
+                {porLotes && <LotesLineaAlbaran albaran={albaran} linea={linea} publicar={publicar} />}
                 <div className="botones maestro-botones">
                     <QBoton onClick={cambiar} deshabilitado={!valido}>
                         Cambiar

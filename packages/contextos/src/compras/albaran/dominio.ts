@@ -1,4 +1,6 @@
 import { EstadoEtiqueta } from "#/comun/diseño.ts";
+import { Lote } from "#/almacen/lote/diseño.ts";
+import { opcionesLote } from "#/almacen/lote/dominio.ts";
 import { MetaModelo } from "@olula/lib/dominio.ts";
 import { articuloDeLineaValido, getTipoArticulo } from "../comun/dominio.ts";
 import {
@@ -90,3 +92,62 @@ export const etiquetaEstadoAlbaran = (albaran: Albaran): EstadoEtiqueta =>
     albaranFacturado(albaran)
         ? { texto: "Facturado", tono: "completado" }
         : { texto: "Pendiente", tono: "pendiente" };
+
+/** Formulario «Añadir lote» de una línea por lotes (como se teclea). */
+export interface FormLoteLinea {
+    loteId: string;
+    /** `true` si el lote ya existe (elegido de la lista); si no, se da de alta al añadirlo. */
+    loteRegistrado: boolean;
+    cantidad: string;
+    /** Solo para un lote nuevo. "AAAA-MM-DD" o vacía. */
+    caducidad: string;
+    /** Solo para un lote nuevo y con almacén y fecha disponible (lascunas). */
+    fechaDisponible: string;
+}
+
+export const formLoteLineaVacio = (): FormLoteLinea => ({
+    loteId: "", loteRegistrado: false, cantidad: "", caducidad: "", fechaDisponible: "",
+});
+
+/** «1.234,5», «12,5» o «12.5» a número (`NaN` si no lo es). */
+const numeroTecleado = (texto: string): number => {
+    const t = texto.trim();
+    if (t === "") return NaN;
+    return Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t);
+};
+
+/** El lote que se añade a la línea, o el motivo por el que no vale. */
+export const movimientoLoteDesdeForm = (form: FormLoteLinea): {
+    loteId: string; cantidad: number; caducidad: string; fechaDisponible: string;
+} | string => {
+    if (!form.loteId.trim()) return "Indique el lote";
+    const cantidad = numeroTecleado(form.cantidad);
+    if (Number.isNaN(cantidad) || cantidad <= 0) return "La cantidad debe ser mayor que 0";
+    // De un lote que ya existe no se cambia nada: sus fechas no se mandan.
+    return {
+        loteId: form.loteId.trim(),
+        cantidad,
+        caducidad: form.loteRegistrado ? "" : form.caducidad,
+        fechaDisponible: form.loteRegistrado ? "" : form.fechaDisponible,
+    };
+};
+
+/** Valor de la opción «Nuevo lote…» del desplegable de lotes. */
+export const OPCION_LOTE_NUEVO = "__nuevo__";
+
+/** Los lotes que ya existen del artículo y, al final, «Nuevo lote…» (lo normal al recibir). */
+export const opcionesLoteLinea = (lotes: Pick<Lote, "id" | "caducidad" | "enAlmacen">[]) => [
+    ...opcionesLote(lotes),
+    { valor: OPCION_LOTE_NUEVO, descripcion: "Nuevo lote…" },
+];
+
+/** Lo que se elige en el desplegable: un lote que existe (con su caducidad) o uno nuevo. */
+export const eleccionLote = (
+    valor: string,
+    lotes: Pick<Lote, "id" | "caducidad">[]
+): Pick<FormLoteLinea, "loteId" | "loteRegistrado" | "caducidad" | "fechaDisponible"> => {
+    const lote = lotes.find((l) => l.id === valor);
+    return lote
+        ? { loteId: lote.id, loteRegistrado: true, caducidad: lote.caducidad, fechaDisponible: "" }
+        : { loteId: "", loteRegistrado: false, caducidad: "", fechaDisponible: "" };
+};

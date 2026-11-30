@@ -38,7 +38,9 @@ export const CrearLineaAlbaran = ({
             ) {
                 return;
             }
-            return await queryNuevaLineaAlbaran(albaran.id, linea);
+            const resultado = await queryNuevaLineaAlbaran(albaran.id, linea);
+            // Un artículo por lotes se crea con cantidad 0: la ponen sus lotes.
+            return linea.porLotes ? { ...resultado, cantidad: 0 } : resultado;
         },
         [albaran.id]
     );
@@ -56,15 +58,19 @@ export const CrearLineaAlbaran = ({
                 ...modelo,
                 ...cambios,
                 ...reinicioAlCambiarArticulo(cambios),
+                ...(cambios.porLotes ? { cantidad: 0 } : {}),
             });
         },
         [modelo, set]
     );
 
+    const porLotes = !!modelo.porLotes;
+
     const crear_ = useCallback(async () => {
-        const idLinea = await postLineaAlbaran(albaran.id, modelo);
-        publicar("linea_creada", idLinea);
-    }, [modelo, albaran.id, publicar]);
+        const idLinea = await postLineaAlbaran(albaran.id, porLotes ? { ...modelo, cantidad: 0 } : modelo);
+        // Por lotes: se pasa a editar la línea para añadir sus lotes y cantidades.
+        publicar(porLotes ? "linea_por_lotes_creada" : "linea_creada", idLinea);
+    }, [modelo, porLotes, albaran.id, publicar]);
 
     const cancelar_ = useCallback(
         () => publicar("alta_de_linea_cancelada"),
@@ -93,7 +99,11 @@ export const CrearLineaAlbaran = ({
                         onChange={onArticuloCambiado}
                         autoFocus
                     />
-                    <QInput label="Cantidad" {...uiProps("cantidad")} />
+                    {porLotes ? (
+                        <p className="aviso-por-lotes">Artículo por lotes: los lotes y sus cantidades se añaden después.</p>
+                    ) : (
+                        <QInput label="Cantidad" {...uiProps("cantidad")} />
+                    )}
                     <QInput label="Coste unitario" {...uiProps("pvpUnitario")} />
                     <QInput label="Total" {...uiProps("pvpTotal")} soloLectura />
 
@@ -127,7 +137,7 @@ export const CrearLineaAlbaran = ({
                 </quimera-formulario>
                 <div className="botones maestro-botones">
                     <QBoton onClick={crear} deshabilitado={!valido}>
-                        Crear
+                        {porLotes ? "Añadir cantidades" : "Crear"}
                     </QBoton>
                 </div>
             </div>
