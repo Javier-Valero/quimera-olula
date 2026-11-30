@@ -342,6 +342,21 @@ importers:
         specifier: workspace:*
         version: link:../../packages/contextos/lib
 
+  apps/lascunas:
+    dependencies:
+      '@olula/componentes':
+        specifier: workspace:*
+        version: link:../../packages/componentes
+      '@olula/ctx':
+        specifier: workspace:*
+        version: link:../../packages/contextos
+      '@olula/lib':
+        specifier: workspace:*
+        version: link:../../packages/contextos/lib
+      '@olula/olula':
+        specifier: workspace:*
+        version: link:../olula
+
   apps/monterelax:
     dependencies:
       '@olula/componentes':
