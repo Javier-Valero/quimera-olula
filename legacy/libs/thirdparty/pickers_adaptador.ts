@@ -20,6 +20,14 @@ const OBSOLETAS = [
 // Props que en v4 iban al TextField y ahora van en `slotProps.textField`
 const DEL_TEXTFIELD = ["id", "error", "helperText", "onFocus", "onBlur", "required", "fullWidth", "variant", "placeholder"];
 
+// pickers 9 solo tiene el campo accesible por secciones, cuyo contenedor mide fijo 182px y no
+// encoge (la v7 usaba un <input> con minWidth 0). En filas flex estrechas (fecha + hora en
+// NuevaTarea de sanhigia) el campo se salía de su caja: se mantiene 182px como ancho preferido
+// pero se le deja encoger como al input de antes.
+export const CAMPO_ENCOGIBLE = {
+  "& .MuiPickersInputBase-sectionsContainer": { width: "auto", flexBasis: "182px", minWidth: 0 },
+};
+
 // pickers 9 solo acepta Date | null; el legacy pasa timestamps (Date.parse) o cadenas ISO
 export const normalizarValor = (valor: unknown): Date | null => {
   if (valor === null || valor === undefined || valor === "") return null;
@@ -60,9 +68,12 @@ export const adaptarPropsPicker = (props: Props): Props => {
 
   const slotProps = esObjeto(props.slotProps) ? props.slotProps : {};
   const actionBar = esObjeto(slotProps.actionBar) ? slotProps.actionBar : {};
+  const textFieldFinal: Props = { ...textField, ...(esObjeto(slotProps.textField) ? slotProps.textField : {}) };
+  const sx = textFieldFinal.sx;
+  textFieldFinal.sx = Array.isArray(sx) ? [CAMPO_ENCOGIBLE, ...sx] : sx ? [CAMPO_ENCOGIBLE, sx] : CAMPO_ENCOGIBLE;
   adaptadas.slotProps = {
     ...slotProps,
-    textField: { ...textField, ...(esObjeto(slotProps.textField) ? slotProps.textField : {}) },
+    textField: textFieldFinal,
     ...(props.clearable && !actionBar.actions
       ? { actionBar: { ...actionBar, actions: ["clear", "cancel", "accept"] } }
       : {}),

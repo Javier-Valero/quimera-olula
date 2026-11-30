@@ -1,4 +1,4 @@
-import { adaptarPropsPicker, normalizarValor } from "./pickers_adaptador";
+import { adaptarPropsPicker, CAMPO_ENCOGIBLE, normalizarValor } from "./pickers_adaptador";
 
 describe("adaptador de pickers", () => {
   test("normaliza timestamps y cadenas a Date", () => {
@@ -20,7 +20,7 @@ describe("adaptador de pickers", () => {
     expect(props.closeOnSelect).toBe(true);
     expect(props.localeText).toEqual({ okButtonLabel: "ACEPTAR", cancelButtonLabel: "CANCELAR", clearButtonLabel: "BORRAR" });
     expect(props.slotProps).toEqual({
-      textField: { id: "fecha", error: true, onBlur, margin: "dense" },
+      textField: { id: "fecha", error: true, onBlur, margin: "dense", sx: CAMPO_ENCOGIBLE },
       actionBar: { actions: ["clear", "cancel", "accept"] },
     });
     ["cancelLabel", "clearable", "margin", "KeyboardButtonProps", "invalidDateMessage", "id", "error"].forEach(p =>
@@ -29,6 +29,14 @@ describe("adaptador de pickers", () => {
 
   test("respeta slotProps.textField explícitos (datePickerProps de monterelax)", () => {
     const props = adaptarPropsPicker({ margin: "dense", slotProps: { textField: { variant: "standard" } } });
-    expect(props.slotProps).toEqual({ textField: { margin: "dense", variant: "standard" } });
+    expect(props.slotProps).toEqual({ textField: { margin: "dense", variant: "standard", sx: CAMPO_ENCOGIBLE } });
+  });
+
+  test("el campo puede encoger en filas estrechas y conserva el sx propio", () => {
+    expect(CAMPO_ENCOGIBLE).toEqual({
+      "& .MuiPickersInputBase-sectionsContainer": { width: "auto", flexBasis: "182px", minWidth: 0 },
+    });
+    const props = adaptarPropsPicker({ slotProps: { textField: { sx: { mt: 1 } } } });
+    expect((props.slotProps as Record<string, Record<string, unknown>>).textField.sx).toEqual([CAMPO_ENCOGIBLE, { mt: 1 }]);
   });
 });
