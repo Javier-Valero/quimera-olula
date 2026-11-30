@@ -11,7 +11,10 @@ export const getMaquina: () => Maquina<
 > = () => ({
     INICIAL: {
         recarga_solicitada: maestro.recargarTareas,
-        filtro_cambiado: [maestro.cambiarFiltro, maestro.recargarTareas],
+        criteria_cambiado: [maestro.Tareas.filtrar, maestro.limpiarAviso, maestro.recargarTareas],
+        siguiente_pagina: [maestro.Tareas.filtrar, maestro.ampliarTareas],
+        seleccionadas_cambiadas: maestro.cambiarSeleccion,
         recepcion_solicitada: [maestro.recibirCosido, maestro.recargarTareas],
+        generacion_albaran_solicitada: maestro.generarAlbaran,
     },
 });

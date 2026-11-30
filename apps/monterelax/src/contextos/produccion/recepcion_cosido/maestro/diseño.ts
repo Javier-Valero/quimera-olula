@@ -1,22 +1,22 @@
-import { ClausulaFiltro } from "@olula/lib/diseño.ts";
+import { listaActivaEntidadesInicial, ListaActivaEntidades } from "@olula/lib/ListaActivaEntidades.js";
 import { TareaCosido } from "../diseño.ts";
-
-import { filtroRecepcionCosidoInicial } from "../dominio.ts";
+import { criteriaRecepcionCosidoInicial } from "../dominio.ts";
 
 export type EstadoMaestroRecepcionCosido = "INICIAL";
 
+export type AvisoRecepcionCosido = { variante: "info" | "error"; texto: string } | null;
+
 export type ContextoMaestroRecepcionCosido = {
     estado: EstadoMaestroRecepcionCosido;
-    tareas: TareaCosido[];
-    total: number;
-    filtro: ClausulaFiltro[];
-    mensaje: string;
+    tareas: ListaActivaEntidades<TareaCosido>;
+    /** Ids de fila (unidad + cosedor) marcados para el albarán. */
+    seleccionadas: string[];
+    aviso: AvisoRecepcionCosido;
 };
 
 export const contextoInicialRecepcionCosido: ContextoMaestroRecepcionCosido = {
     estado: "INICIAL",
-    tareas: [],
-    total: 0,
-    filtro: filtroRecepcionCosidoInicial,
-    mensaje: "",
+    tareas: listaActivaEntidadesInicial<TareaCosido>(undefined, criteriaRecepcionCosidoInicial),
+    seleccionadas: [],
+    aviso: null,
 };

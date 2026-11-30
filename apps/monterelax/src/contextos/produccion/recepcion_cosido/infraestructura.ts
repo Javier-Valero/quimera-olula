@@ -1,6 +1,6 @@
 import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import { Criteria } from "@olula/lib/diseño.ts";
-import { LIMITE_TAREAS_COSIDO } from "./dominio.ts";
+import { idFilaTareaCosido } from "./dominio.ts";
 import {
     Cosedor,
     EstadoTareaCosido,
@@ -24,6 +24,7 @@ interface TareaCosidoApi {
     cosido: boolean;
     fecha_cosido: string | null;
     albaranado: boolean;
+    codigo_albaran: string | null;
     estado: EstadoTareaCosido;
 }
 
@@ -33,7 +34,8 @@ interface CosedorApi {
 }
 
 export const tareaCosidoDesdeApi = (t: TareaCosidoApi): TareaCosido => ({
-    id: t.id,
+    id: idFilaTareaCosido(t.id, t.cosedor_id),
+    unidadId: t.id,
     modelo: t.modelo,
     telaId: t.tela_id,
     cosedorId: t.cosedor_id,
@@ -42,6 +44,7 @@ export const tareaCosidoDesdeApi = (t: TareaCosidoApi): TareaCosido => ({
     cosido: t.cosido,
     fechaCosido: t.fecha_cosido,
     albaranado: t.albaranado,
+    codigoAlbaran: t.codigo_albaran,
     estado: t.estado,
 });
 
@@ -50,19 +53,13 @@ export const cosedorDesdeApi = (c: CosedorApi): Cosedor => ({
     nombre: c.nombre,
 });
 
-/** El servidor aplica el filtro fijo de tareas de cosido y el orden. */
-export const getTareasCosido: GetTareasCosido = async (filtro) => {
-    const criteria: Criteria = {
-        filtro,
-        orden: [],
-        paginacion: { pagina: 1, limite: LIMITE_TAREAS_COSIDO },
-    };
-    return RestAPI.getQuery<TareaCosido, TareaCosidoApi>(
+/** El servidor aplica el filtro fijo de tareas de cosido y, sin orden, ordena por fecha de salida. */
+export const getTareasCosido: GetTareasCosido = async (criteria) =>
+    RestAPI.getQuery<TareaCosido, TareaCosidoApi>(
         urlRecepcionCosido,
         criteria,
         tareaCosidoDesdeApi
     );
-};
 
 export const getCosedores: GetCosedores = async (texto, id) => {
     const criteria: Criteria = {
