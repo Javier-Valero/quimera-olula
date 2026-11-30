@@ -20,8 +20,22 @@ export const escaparHtml = (valor: string): string =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
+// Plotly interpreta un subconjunto de HTML en sus textos y el legacy lo usa a propósito
+// (InformeMapa: "<b>CLIENTE</b><br/>DIRECCION"). Se escapa todo salvo las etiquetas de formato sin
+// atributos y las entidades (&amp;, &nbsp;...), que plotly pinta como texto. Cualquier otra
+// etiqueta o etiqueta con atributos (<a href>, <img onerror>, <span style>...) queda escapada.
+const FORMATO_PERMITIDO = /&lt;(\/?)(b|i|em|strong|sub|sup)&gt;|&lt;br\s*\/?&gt;/gi;
+const ENTIDAD = /&amp;(#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);/gi;
+
+export const sanearTexto = (valor: string): string =>
+  escaparHtml(valor)
+    .replace(FORMATO_PERMITIDO, (coincidencia, cierre: string | undefined, etiqueta: string | undefined) =>
+      etiqueta ? `<${cierre ?? ""}${etiqueta.toLowerCase()}>` : "<br>",
+    )
+    .replace(ENTIDAD, "&$1;");
+
 const escaparValor = (valor: unknown): unknown => {
-  if (typeof valor === "string") return escaparHtml(valor);
+  if (typeof valor === "string") return sanearTexto(valor);
   if (Array.isArray(valor)) return valor.map(escaparValor);
   return valor;
 };

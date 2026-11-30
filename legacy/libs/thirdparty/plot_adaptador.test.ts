@@ -1,4 +1,4 @@
-import { adaptarEventoRelayout, adaptarLayout, adaptarTraza, escaparHtml } from "./plot_adaptador";
+import { adaptarEventoRelayout, adaptarLayout, adaptarTraza, escaparHtml, sanearTexto } from "./plot_adaptador";
 
 describe("adaptador Plot", () => {
   test("escapa HTML en text, hovertext y name", () => {
@@ -10,7 +10,7 @@ describe("adaptador Plot", () => {
       customdata: [{ group_id: 1 }],
     });
     expect(traza.text).toEqual(["&lt;img src=x onerror=alert(1)&gt;", "A&amp;B"]);
-    expect(traza.hovertext).toBe("&lt;b&gt;x&lt;/b&gt;");
+    expect(traza.hovertext).toBe("<b>x</b>");
     expect(traza.name).toBe("&lt;script&gt;");
     expect(traza.customdata).toEqual([{ group_id: 1 }]);
   });
@@ -43,5 +43,21 @@ describe("adaptador Plot", () => {
 
   test("escaparHtml escapa comillas", () => {
     expect(escaparHtml(`"'`)).toBe("&quot;&#39;");
+  });
+
+  test("conserva el formato que usa el legacy (InformeMapa) y las entidades", () => {
+    expect(sanearTexto("<b>CLIENTE S.L.</b><br/>C/ Mayor 1")).toBe("<b>CLIENTE S.L.</b><br>C/ Mayor 1");
+    expect(sanearTexto("<B>a</B><br><BR /><i>b</i><em>c</em><strong>d</strong>x<sub>2</sub><sup>3</sup>"))
+      .toBe("<b>a</b><br><br><i>b</i><em>c</em><strong>d</strong>x<sub>2</sub><sup>3</sup>");
+    expect(sanearTexto("A&nbsp;&amp;&#39;B &lt;3")).toBe("A&nbsp;&amp;&#39;B &lt;3");
+    expect(sanearTexto("Smith & Wesson")).toBe("Smith &amp; Wesson");
+  });
+
+  test("sigue bloqueando etiquetas peligrosas o con atributos", () => {
+    expect(sanearTexto('<img src=x onerror="alert(1)">')).toBe("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
+    expect(sanearTexto('<a href="javascript:alert(1)">x</a>')).toBe("&lt;a href=&quot;javascript:alert(1)&quot;&gt;x&lt;/a&gt;");
+    expect(sanearTexto("<b onmouseover=alert(1)>x</b>")).toBe("&lt;b onmouseover=alert(1)&gt;x</b>");
+    expect(sanearTexto('<span style="x">y</span><script>z</script>'))
+      .toBe("&lt;span style=&quot;x&quot;&gt;y&lt;/span&gt;&lt;script&gt;z&lt;/script&gt;");
   });
 });
