@@ -64,4 +64,15 @@ describe("makeStyles sobre tss-react", () => {
     expect(getByTestId("campo").className).toMatch(/qmk-/);
     expect(errores).not.toHaveBeenCalled();
   });
+
+  test("reglas iguales en dos makeStyles no rompen el orden (SkewedAdornment / ButtonContacto)", () => {
+    // ButtonContacto: declara `success` y se pinta primero
+    const useBoton = makeStyles(() => ({ icon: { backgroundColor: "grey" }, success: { backgroundColor: "rgb(153, 226, 206)" } }));
+    // SkewedAdornment: `adornment` con fondo oscuro y después la misma regla `success`
+    const useAdorno = makeStyles(() => ({ adornment: { backgroundColor: "rgb(34, 51, 17)" }, success: { backgroundColor: "rgb(153, 226, 206)" } }));
+    const Boton = () => { const c = useBoton(); return <span className={`${c.icon} ${c.success}`}>b</span>; };
+    const Adorno = () => { const c = useAdorno(); return <span data-testid="adorno" className={`${c.adornment} ${c.success}`}>a</span>; };
+    const { getByTestId } = render(<ThemeProvider theme={theme}><Boton /><Adorno /></ThemeProvider>);
+    expect(getComputedStyle(getByTestId("adorno")).backgroundColor).toBe("rgb(153, 226, 206)");
+  });
 });

@@ -34,8 +34,17 @@ export const normalizarReglas = (estilos: unknown): Estilos =>
     ? Object.fromEntries(Object.entries(estilos).map(([regla, valor]) => [regla, esObjeto(valor) ? valor : {}]))
     : {};
 
+// Emotion reutiliza la misma clase para estilos idénticos. Si dos makeStyles distintos declaran la
+// misma regla (p. ej. `success` en SkewedAdornment y en ButtonContacto), la clase se insertaba una
+// sola vez, con el orden del primero que se pintaba, y podía quedar por detrás de otra regla del
+// segundo (`adornment` con su backgroundColor), al revés que en JSS, donde cada makeStyles tenía
+// su hoja con las reglas en orden. Un nombre único por makeStyles evita compartir clases.
+let contadorHojas = 0;
+
 export const makeStyles = (definicion: DefinicionEstilos, opciones: { name?: string } = {}) => {
-  const useTss = tssMakeStyles({ name: opciones.name })((theme, _params, clases) =>
+  contadorHojas += 1;
+  const nombre = opciones.name ? `${opciones.name}${contadorHojas}` : `h${contadorHojas}`;
+  const useTss = tssMakeStyles({ name: nombre })((theme, _params, clases) =>
     traducirReferencias(
       normalizarReglas(typeof definicion === "function" ? definicion(theme) : definicion),
       clases as Record<string, string>,
