@@ -187,7 +187,7 @@ export const trabajado = (cliente: ClienteCampania) => cliente.estado === "Ganad
 export const totalesCampania = (clientes: ClienteCampania[]) => ({
     total: clientes.length,
     trabajados: clientes.filter(trabajado).length,
-    // Conseguido = ha comprado productos de la campaña desde su alta (el trato se gana al contactarlo).
+    // Conseguido = tiene pedidos de productos de la campaña desde su alta (el trato se gana al contactarlo).
     conseguidos: clientes.filter((c) => c.ventasCampania > 0).length,
 });
 

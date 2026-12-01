@@ -167,10 +167,10 @@ export const DetalleCampania = () => {
                 {pestaña === "resultados" && (
                     <section className="tarjeta">
                         <div className="fila">
-                            <strong>Ventas desde el {fecha(resumen.fechaAlta)}</strong>
+                            <strong>Pedidos desde el {fecha(resumen.fechaAlta)}</strong>
                             <strong>{euros.format(totalResultados)}</strong>
                         </div>
-                        {conResultados.length === 0 && <p className="vacio">Todavía no hay ventas de la campaña</p>}
+                        {conResultados.length === 0 && <p className="vacio">Todavía no hay pedidos de la campaña</p>}
                         <ul className="lista">
                             {conResultados.map((cliente) => (
                                 <li key={cliente.idTrato}>

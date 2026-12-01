@@ -72,7 +72,7 @@ export type CampaniaLista = {
     totales: number;
     ganados: number;
     perdidos: number;
-    // Clientes con ventas de los productos de la campaña desde su alta.
+    // Clientes con pedidos de productos de la campaña desde su alta.
     conseguidos: number;
 };
 
