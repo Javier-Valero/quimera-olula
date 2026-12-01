@@ -1,3 +1,8 @@
+import { localeActual } from "@olula/lib/i18n/i18n.ts";
+import { tLib } from "@olula/lib/i18n/textos.ts";
+import { tComponentes, useTComponentes } from "../i18n/textos.ts";
+import { ContenidoConEnlace } from "./qenlace_ficha.tsx";
+import { etiquetaEnlace } from "./url_enlace.ts";
 import { Entidad, Orden, Paginacion } from "@olula/lib/diseño.ts";
 import {
   calcularPaginacionSimplificada,
@@ -32,6 +37,12 @@ type MetaColumna<T extends Entidad> = {
   /** Énfasis visual: `destacado` en negrita (cliente, total), `secundario` en gris (código). */
   estilo?: "destacado" | "secundario";
   render?: (entidad: T) => string | ReactNode;
+  /**
+   * La celda lleva a la ficha de otra entidad: URL (o null si esta fila no tiene). La tabla pinta el
+   * valor y `EnlaceFicha` (↗); el clic en la flecha no selecciona la fila. Así una columna de enlace
+   * se declara aquí y su aspecto se cambia en un único sitio (qenlace_ficha.css).
+   */
+  enlace?: (entidad: T) => string | null | undefined;
 };
 
 export type MetaTabla<T extends Entidad> = MetaColumna<T>[];
@@ -62,11 +73,13 @@ const cabecera = <T extends Entidad>(
 const fila = <T extends Entidad>(entidad: Entidad, metaTabla: MetaTabla<T>) => {
   const renderColumna = ({
     id,
+    cabecera: titulo,
     render,
     tipo,
     divisa,
     ancho,
     estilo,
+    enlace,
   }: MetaColumna<T>) => {
     let datos = render?.(entidad as T) ?? (entidad[id] as unknown);
 
@@ -89,10 +102,12 @@ const fila = <T extends Entidad>(entidad: Entidad, metaTabla: MetaTabla<T>) => {
     } else if (tipo === "fechahora" && typeof datos === "object") {
       datos = formatearFechaHora(datos as Date);
     } else if (tipo === "numero" && typeof datos === "number") {
-      datos = datos.toLocaleString("es-ES");
+      datos = datos.toLocaleString(localeActual());
     } else if (tipo === "booleano" && typeof datos === "boolean") {
-      datos = datos ? "Sí" : "No";
+      datos = datos ? tLib("si") : tLib("no");
     }
+
+    const href = enlace?.(entidad as T) ?? null;
 
     return (
       <td
@@ -101,7 +116,9 @@ const fila = <T extends Entidad>(entidad: Entidad, metaTabla: MetaTabla<T>) => {
         data-estilo={estilo}
         style={ancho ? { width: ancho } : undefined}
       >
-        {datos as string}
+        <ContenidoConEnlace href={href} etiqueta={etiquetaEnlace(titulo, datos)}>
+          {datos as string}
+        </ContenidoConEnlace>
       </td>
     );
   };
@@ -133,8 +150,11 @@ const paginacionControlador = (
   return (
     <quimera-tabla-paginacion>
       <span className="paginacion-rango">
-        {desde.toLocaleString("es-ES")}–{hasta.toLocaleString("es-ES")} de{" "}
-        {totalEntidades.toLocaleString("es-ES")}
+        {tComponentes("listado.rango", {
+          desde: desde.toLocaleString(localeActual()),
+          hasta: hasta.toLocaleString(localeActual()),
+          total: totalEntidades.toLocaleString(localeActual()),
+        })}
       </span>
       <QBoton
         deshabilitado={pagina === 1 || totalPaginas === 0}
@@ -214,6 +234,8 @@ export const QTabla = <T extends Entidad>({
   onPaginacion,
   totalEntidades = 0,
 }: QTablaProps<T>) => {
+  // Repinta (paginación, Sí/No) al cambiar de idioma.
+  useTComponentes();
   // Detectar si hay anchos específicos
   const tieneAnchosFijos = metaTabla.some((col) => col.ancho);
 

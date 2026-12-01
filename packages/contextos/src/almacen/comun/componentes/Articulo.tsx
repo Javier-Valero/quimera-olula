@@ -1,3 +1,4 @@
+import { PLANTILLA_FICHA } from "#/almacen/comun/fichas.ts";
 import { TagArticulo } from "#/ventas/articulo/diseño.ts";
 import {
   getArticulo,
@@ -6,8 +7,11 @@ import {
 import { QAutocompletar } from "@olula/componentes/moleculas/qautocompletar.tsx";
 import { Filtro, Orden } from "@olula/lib/diseño.ts";
 import { useEffect, useState } from "react";
+import { tAlmacen } from "../../i18n/index.ts";
 
 interface ArticuloProps {
+  /** Plantilla de la URL de su ficha (↗); "" para no enlazar. */
+  enlace?: string;
   descripcion?: string;
   valor: string;
   nombre?: string;
@@ -21,10 +25,11 @@ interface ArticuloProps {
 }
 
 export const Articulo = ({
+  enlace = PLANTILLA_FICHA.articulo,
   descripcion = "",
   valor,
   nombre = "referencia",
-  label = "Artículo",
+  label = tAlmacen("comun.articulo"),
   onChange,
   ...props
 }: ArticuloProps) => {
@@ -72,6 +77,7 @@ export const Articulo = ({
     <QAutocompletar
       label={`${label} ${valor}`}
       nombre={nombre}
+      enlace={enlace}
       onChange={onChange}
       valor={valor}
       obtenerOpciones={obtenerOpciones}
