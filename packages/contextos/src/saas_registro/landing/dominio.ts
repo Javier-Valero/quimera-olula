@@ -4,8 +4,10 @@ import {
     ahorroAnual, importeEuros, modulosDePlan, ordenarPlanes, planPorDefecto, textoPrecioPlan,
 } from "../../saas_suscripcion/dominio.ts";
 
-/** Página pública de bienvenida: es la entrada de Olula SaaS para quien no tiene sesión. */
-export const RUTA_LANDING = "/bienvenida";
+/** La landing se sirve en la raíz: es lo que ve quien entra en Olula SaaS sin sesión. */
+export const RUTA_LANDING = "/";
+/** Ruta anterior de la landing; redirige a la raíz para no romper enlaces ya publicados. */
+export const RUTA_LANDING_ANTIGUA = "/bienvenida";
 export const ANCLA_REGISTRO = "registro";
 export const ANCLA_PLANES = "planes";
 export const ENLACE_REGISTRO_LANDING = `${RUTA_LANDING}#${ANCLA_REGISTRO}`;
@@ -15,11 +17,11 @@ const LIMITE_CONSULTAS_IA = "consultas_ia";
 const MODULO_MCP = "mcp";
 
 /**
- * Destino de un visitante sin sesión: quien llega a la raíz ve la landing; el resto de rutas
- * protegidas siguen yendo al destino que decidió el middleware de auth (el login).
+ * Un visitante sin sesión que llega a la raíz ve la landing en lugar de ir al login; el resto de
+ * rutas protegidas siguen yendo al destino que decidió el middleware de auth (el login).
  */
-export const destinoSinSesion = (ruta: string, destinoAuth: string): string =>
-    ruta === "/" && destinoAuth === "/login" ? RUTA_LANDING : destinoAuth;
+export const muestraLandingSinSesion = (ruta: string, destinoAuth: string): boolean =>
+    ruta === RUTA_LANDING && destinoAuth === "/login";
 
 export interface TarjetaPlan {
     id: string;

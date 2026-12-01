@@ -21,7 +21,7 @@ import { describirPantalla, ejecutarAccionPantalla } from "@olula/lib/controles_
 import { accionErrorLimite, analizarErrorLimite } from "@olula/lib/errores_limite.ts";
 import { FactoryCtx } from "@olula/lib/factory_ctx.tsx";
 import { usePreferencia } from "@olula/lib/usePreferencia.ts";
-import { catalogoAsistente } from "#/asistente/vistas/catalogo/catalogo.ts";
+import { catalogosAsistente } from "#/asistente/vistas/catalogo/catalogo.ts";
 import { consultarIa, consultarIaStream, enviarAccionA2ui, obtenerMensajesHilo } from "#/asistente/infraestructura.ts";
 import {
     accionNavegacionConNombreCorto, adjuntosParaEnviar, construirCapacidades, construirContextoPantalla, mensajeVacio,
@@ -83,7 +83,7 @@ const textoDe = (msg: AppendMessage): string =>
 
 const crearProcessor = (
     onAction: (accion: A2uiClientAction) => void
-): MessageProcessor<ReactComponentImplementation> => new MessageProcessor([catalogoAsistente], onAction);
+): MessageProcessor<ReactComponentImplementation> => new MessageProcessor(catalogosAsistente, onAction);
 
 interface Props {
     /** Ejecuta una acción de navegación decidida por el asistente (la app decide cómo navegar). */
