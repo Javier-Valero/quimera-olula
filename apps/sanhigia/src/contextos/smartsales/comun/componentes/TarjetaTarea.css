@@ -1,7 +1,7 @@
 .TarjetaTarea {
     display: grid;
-    /* Con el icono del tipo: 3rem auto 1fr auto (icono comentado en TarjetaTarea.tsx). */
-    grid-template-columns: 3rem 1fr auto;
+    /* hora · icono del tipo · contenido · etiqueta de estado */
+    grid-template-columns: 3rem auto 1fr auto;
     align-items: center;
     gap: 0.75rem;
     padding: 0.75rem 0;
@@ -65,6 +65,8 @@
     gap: 0.25rem;
 }
 
+/* Icono del tipo de tarea, con un color propio por tipo para reconocerlo de un vistazo. Sin rojo ni naranja,
+   que son los de las etiquetas de estado (Atrasada, En curso). */
 .TarjetaTarea .icono {
     display: grid;
     place-items: center;
@@ -75,18 +77,24 @@
     background: var(--color-primario-selected);
 }
 
-.TarjetaTarea .q-etiqueta.tipo-cita {
-    background: var(--verde-1);
-    color: var(--verde-9);
-    box-shadow: none;
+.TarjetaTarea .icono.tipo-cita {
+    color: var(--rosa-9);
+    background: var(--rosa-1);
 }
 
-.TarjetaTarea .q-etiqueta.tipo-llamada,
-.TarjetaTarea .q-etiqueta.tipo-email,
-.TarjetaTarea .q-etiqueta.tipo-whatsapp {
-    background: var(--azul-1);
+.TarjetaTarea .icono.tipo-llamada {
     color: var(--azul-9);
-    box-shadow: none;
+    background: var(--azul-1);
+}
+
+.TarjetaTarea .icono.tipo-email {
+    color: var(--violeta-9);
+    background: var(--violeta-1);
+}
+
+.TarjetaTarea .icono.tipo-whatsapp {
+    color: var(--verde-9);
+    background: var(--verde-1);
 }
 
 .TarjetaTarea .distancia {
