@@ -2,6 +2,7 @@ import { TratoDetalle, TratoDetalleAPI } from "./diseño.ts";
 import {
     accionGanar,
     accionInicialDesdeTexto,
+    errorCreandoDocumento,
     cambioEstado,
     datosConDireccionUnica,
     datosDocumentoIniciales,
@@ -234,5 +235,20 @@ describe("documentos del trato", () => {
             fechasalida: "2026-10-28",
             sh_ctrlestadoborr: true,
         });
+    });
+});
+
+describe("errorCreandoDocumento", () => {
+    test("muestra el motivo que da el ERP al rechazar el pedido", () => {
+        const error = { nombre: "Error 500", descripcion: "El cliente no está validado en VIES" };
+        expect(errorCreandoDocumento("pedido", error)).toBe("No se ha podido crear el pedido: El cliente no está validado en VIES");
+    });
+
+    test("lee el mensaje de una respuesta JSON y descarta una página HTML", () => {
+        expect(errorCreandoDocumento("presupuesto", { descripcion: '{"tipo": 4, "msg": ["Falta la dirección"]}' })).toBe(
+            "No se ha podido crear el presupuesto: Falta la dirección"
+        );
+        expect(errorCreandoDocumento("pedido", { descripcion: "<html>Server Error</html>" })).toBe("No se ha podido crear el pedido.");
+        expect(errorCreandoDocumento("pedido", null)).toBe("No se ha podido crear el pedido.");
     });
 });
