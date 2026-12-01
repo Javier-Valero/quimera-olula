@@ -54,16 +54,23 @@ export const recibirCosido: ProcesarMaestro = async (contexto, payload) => {
     return { ...contexto, aviso: { variante: "info", texto: mensajeTareasTerminadas(unidadId) } };
 };
 
-/** De momento solo valida la selección; la generación del albarán está pendiente. */
-export const generarAlbaran: ProcesarMaestro = async (contexto) => {
+/** Agrupa la selección en los albaranes que se generarían y abre el resumen. */
+export const prepararAlbaranes: ProcesarMaestro = async (contexto) => {
     const resultado = validarSeleccionAlbaran(contexto.seleccionadas, contexto.tareas.lista);
+    if (!resultado.valido) {
+        return { ...contexto, aviso: { variante: "error", texto: resultado.error } };
+    }
     return {
         ...contexto,
-        aviso: resultado.valido
-            ? {
-                  variante: "info",
-                  texto: `Selección correcta: ${resultado.unidades} unidades del cosedor ${resultado.cosedor}. La generación del albarán aún no está implementada.`,
-              }
-            : { variante: "error", texto: resultado.error },
+        estado: "CONFIRMANDO_ALBARANES",
+        aviso: null,
+        albaranesPrevistos: resultado.albaranes,
     };
 };
+
+/** Todavía no se genera nada: aceptar y cancelar solo cierran el resumen. */
+export const cerrarResumenAlbaranes: ProcesarMaestro = async (contexto) => ({
+    ...contexto,
+    estado: "INICIAL",
+    albaranesPrevistos: [],
+});

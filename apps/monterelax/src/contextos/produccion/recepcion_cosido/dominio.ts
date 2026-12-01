@@ -1,5 +1,5 @@
 import { ClausulaFiltro, Criteria } from "@olula/lib/diseño.ts";
-import { TareaCosido } from "./diseño.ts";
+import { AlbaranCosidoPrevisto, TareaCosido } from "./diseño.ts";
 
 /** Filas por página (el listado pide más al hacer scroll). */
 export const LIMITE_TAREAS_COSIDO = 100;
@@ -50,12 +50,12 @@ export const idFilaTareaCosido = (unidadId: string, cosedorId: string): string =
     `${unidadId}-${cosedorId}`;
 
 export type ResultadoValidacionAlbaran =
-    | { valido: true; cosedorId: string; cosedor: string; unidades: number }
+    | { valido: true; albaranes: AlbaranCosidoPrevisto[] }
     | { valido: false; error: string };
 
 /**
- * Comprueba la selección antes de generar el albarán de cosido: que haya filas
- * seleccionadas y que todas sean del mismo cosedor.
+ * Albaranes de cosido que saldrían de la selección: uno por cosedor y su
+ * proveedor, ordenados por cosedor. Error si no hay nada seleccionado.
  */
 export const validarSeleccionAlbaran = (
     seleccionadas: string[],
@@ -65,20 +65,28 @@ export const validarSeleccionAlbaran = (
     if (elegidas.length === 0) {
         return { valido: false, error: "No hay unidades seleccionadas" };
     }
-    const cosedores = [...new Set(elegidas.map((t) => t.cosedor))];
-    if (new Set(elegidas.map((t) => t.cosedorId)).size > 1) {
-        return {
-            valido: false,
-            error: `Las unidades seleccionadas deben ser del mismo cosedor (hay ${cosedores.length}: ${cosedores.join(", ")})`,
+    const grupos = new Map<string, AlbaranCosidoPrevisto>();
+    for (const t of elegidas) {
+        const clave = `${t.cosedorId}|${t.proveedorId ?? ""}`;
+        const grupo = grupos.get(clave) ?? {
+            cosedorId: t.cosedorId,
+            cosedor: t.cosedor,
+            proveedorId: t.proveedorId,
+            proveedor: t.proveedor,
+            unidades: [],
         };
+        if (!grupo.unidades.includes(t.unidadId)) grupo.unidades.push(t.unidadId);
+        grupos.set(clave, grupo);
     }
-    return {
-        valido: true,
-        cosedorId: elegidas[0].cosedorId,
-        cosedor: elegidas[0].cosedor,
-        unidades: new Set(elegidas.map((t) => t.unidadId)).size,
-    };
+    const albaranes = [...grupos.values()]
+        .map((g) => ({ ...g, unidades: [...g.unidades].sort() }))
+        .sort((a, b) => a.cosedor.localeCompare(b.cosedor));
+    return { valido: true, albaranes };
 };
+
+/** Total de unidades del resumen (una unidad con dos cosedores cuenta en cada albarán). */
+export const totalUnidadesAlbaranes = (albaranes: AlbaranCosidoPrevisto[]): number =>
+    albaranes.reduce((total, a) => total + a.unidades.length, 0);
 
 const isoLocal = (d: Date): string =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

@@ -1,8 +1,8 @@
 import { listaActivaEntidadesInicial, ListaActivaEntidades } from "@olula/lib/ListaActivaEntidades.js";
-import { TareaCosido } from "../diseño.ts";
+import { AlbaranCosidoPrevisto, TareaCosido } from "../diseño.ts";
 import { criteriaRecepcionCosidoInicial } from "../dominio.ts";
 
-export type EstadoMaestroRecepcionCosido = "INICIAL";
+export type EstadoMaestroRecepcionCosido = "INICIAL" | "CONFIRMANDO_ALBARANES";
 
 export type AvisoRecepcionCosido = { variante: "info" | "error"; texto: string } | null;
 
@@ -12,6 +12,8 @@ export type ContextoMaestroRecepcionCosido = {
     /** Ids de fila (unidad + cosedor) marcados para el albarán. */
     seleccionadas: string[];
     aviso: AvisoRecepcionCosido;
+    /** Resumen que se muestra al pedir generar albaranes (vacío fuera de CONFIRMANDO_ALBARANES). */
+    albaranesPrevistos: AlbaranCosidoPrevisto[];
 };
 
 export const contextoInicialRecepcionCosido: ContextoMaestroRecepcionCosido = {
@@ -19,4 +21,5 @@ export const contextoInicialRecepcionCosido: ContextoMaestroRecepcionCosido = {
     tareas: listaActivaEntidadesInicial<TareaCosido>(undefined, criteriaRecepcionCosidoInicial),
     seleccionadas: [],
     aviso: null,
+    albaranesPrevistos: [],
 };

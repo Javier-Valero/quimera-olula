@@ -7,6 +7,7 @@ import {
     formatearFecha,
     mensajeTareasTerminadas,
     validarSeleccionAlbaran,
+    totalUnidadesAlbaranes,
     ajustarCriteriaRecepcionCosido,
     criteriaRecepcionCosidoInicial,
 } from "./dominio.ts";
@@ -18,6 +19,8 @@ const tarea: TareaCosido = {
     telaId: "T9",
     cosedorId: "C1",
     cosedor: "Ana",
+    proveedorId: null,
+    proveedor: null,
     fechaSalida: "2024-01-15",
     cosido: false,
     fechaCosido: null,
@@ -91,18 +94,27 @@ describe("recepcion_cosido dominio", () => {
     });
 
     describe("validarSeleccionAlbaran", () => {
-        const recibida = (unidadId: string, cosedorId: string, cosedor: string): TareaCosido => ({
+        const recibida = (
+            unidadId: string,
+            cosedorId: string,
+            cosedor: string,
+            proveedorId: string | null = null,
+            proveedor: string | null = null
+        ): TareaCosido => ({
             ...tarea,
             id: `${unidadId}-${cosedorId}`,
             unidadId,
             cosedorId,
             cosedor,
+            proveedorId,
+            proveedor,
             estado: "recibida",
         });
         const tareas = [
+            recibida("UP2", "C2", "Luis", "P1", "Taller"),
+            recibida("UP1", "C2", "Luis", "P1", "Taller"),
+            recibida("UP3", "C1", "Ana"),
             recibida("UP1", "C1", "Ana"),
-            recibida("UP2", "C1", "Ana"),
-            recibida("UP3", "C2", "Luis"),
         ];
 
         test("sin selección es error", () => {
@@ -114,18 +126,20 @@ describe("recepcion_cosido dominio", () => {
         test("ids que no están en la lista no cuentan", () => {
             expect(validarSeleccionAlbaran(["XX-C9"], tareas).valido).toBe(false);
         });
-        test("varios cosedores es error y los nombra", () => {
-            const r = validarSeleccionAlbaran(["UP1-C1", "UP3-C2"], tareas);
-            expect(r.valido).toBe(false);
-            expect(!r.valido && r.error).toContain("Ana, Luis");
-        });
-        test("mismo cosedor es válido", () => {
-            expect(validarSeleccionAlbaran(["UP1-C1", "UP2-C1"], tareas)).toEqual({
+        test("agrupa por cosedor y proveedor, ordenado por cosedor", () => {
+            const r = validarSeleccionAlbaran(["UP2-C2", "UP1-C2", "UP3-C1", "UP1-C1"], tareas);
+            expect(r).toEqual({
                 valido: true,
-                cosedorId: "C1",
-                cosedor: "Ana",
-                unidades: 2,
+                albaranes: [
+                    { cosedorId: "C1", cosedor: "Ana", proveedorId: null, proveedor: null, unidades: ["UP1", "UP3"] },
+                    { cosedorId: "C2", cosedor: "Luis", proveedorId: "P1", proveedor: "Taller", unidades: ["UP1", "UP2"] },
+                ],
             });
+            expect(r.valido && totalUnidadesAlbaranes(r.albaranes)).toBe(4);
+        });
+        test("solo entran las filas seleccionadas", () => {
+            const r = validarSeleccionAlbaran(["UP3-C1"], tareas);
+            expect(r.valido && r.albaranes.map((a) => a.unidades)).toEqual([["UP3"]]);
         });
     });
 });

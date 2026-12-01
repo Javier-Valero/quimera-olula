@@ -13,6 +13,7 @@ import {
     formatearFecha,
     puedeRecibirse,
 } from "../dominio.ts";
+import { ResumenAlbaranesCosido } from "../generar_albaran/ResumenAlbaranesCosido.tsx";
 import { contextoInicialRecepcionCosido } from "./diseño.ts";
 import { metaFiltroRecepcionCosido } from "./filtros.tsx";
 import "./MaestroRecepcionCosido.css";
@@ -112,6 +113,9 @@ export const MaestroRecepcionCosido = () => {
                 }
                 onSiguientePagina={(criteria) => emitir("siguiente_pagina", criteria)}
             />
+            {ctx.estado === "CONFIRMANDO_ALBARANES" && (
+                <ResumenAlbaranesCosido albaranes={ctx.albaranesPrevistos} publicar={emitir} />
+            )}
         </div>
     );
 };

@@ -20,6 +20,8 @@ interface TareaCosidoApi {
     tela_id: string;
     cosedor_id: string;
     cosedor: string;
+    proveedor_id: string | null;
+    proveedor: string | null;
     fecha_salida: string | null;
     cosido: boolean;
     fecha_cosido: string | null;
@@ -40,6 +42,8 @@ export const tareaCosidoDesdeApi = (t: TareaCosidoApi): TareaCosido => ({
     telaId: t.tela_id,
     cosedorId: t.cosedor_id,
     cosedor: t.cosedor,
+    proveedorId: t.proveedor_id,
+    proveedor: t.proveedor,
     fechaSalida: t.fecha_salida,
     cosido: t.cosido,
     fechaCosido: t.fecha_cosido,

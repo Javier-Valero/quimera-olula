@@ -12,6 +12,9 @@ export interface TareaCosido extends Entidad {
     telaId: string;
     cosedorId: string;
     cosedor: string;
+    /** Proveedor asociado al cosedor; null si el cosedor no tiene (p. ej. los de fábrica). */
+    proveedorId: string | null;
+    proveedor: string | null;
     /** Fecha de salida real del pedido de cliente, ISO "YYYY-MM-DD" o null. */
     fechaSalida: string | null;
     cosido: boolean;
@@ -24,6 +27,16 @@ export interface TareaCosido extends Entidad {
 }
 
 export type EstadoTareaCosido = "pendiente" | "recibida";
+
+/** Albarán de cosido que se generaría: uno por cosedor y su proveedor. */
+export interface AlbaranCosidoPrevisto {
+    cosedorId: string;
+    cosedor: string;
+    proveedorId: string | null;
+    proveedor: string | null;
+    /** Ids de las unidades de producto, sin repetir. */
+    unidades: string[];
+}
 
 export interface Cosedor {
     id: string;
