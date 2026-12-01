@@ -3,7 +3,7 @@ import { QEtiqueta } from "@olula/componentes/atomos/qetiqueta.tsx";
 import { QIcono } from "@olula/componentes/atomos/qicono.tsx";
 import { ContextoError } from "@olula/lib/contexto.ts";
 import { useContext, useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { Tarea } from "../../comun/diseño.ts";
 import { rutasSmartsales } from "../../comun/rutas.ts";
 import { EtiquetaAfinidad } from "../../comun/componentes/EtiquetaAfinidad.tsx";
@@ -38,6 +38,14 @@ const pestañas: [Pestaña, string][] = [
 const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 const fecha = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString("es-ES") : "—");
+
+// Presupuestos y pedidos se abren en su ficha al pulsar el código; las facturas no tienen pantalla.
+const rutaDocumento = (documento: DocumentoCliente): string | null =>
+    documento.tipo === "presupuesto"
+        ? rutasSmartsales.presupuesto(documento.id)
+        : documento.tipo === "pedido"
+          ? rutasSmartsales.pedido(documento.id)
+          : null;
 
 const Casilla = ({ valor, texto }: { valor: string; texto: string }) => (
     <div className="casilla">
@@ -216,7 +224,13 @@ export const FichaCliente = () => {
                                     {lista.map((doc) => (
                                         <li key={doc.id} className="documento">
                                             <div>
-                                                <strong>{doc.codigo}</strong>
+                                                {rutaDocumento(doc) ? (
+                                                    <Link to={rutaDocumento(doc)!} className="codigo-documento">
+                                                        <strong>{doc.codigo}</strong>
+                                                    </Link>
+                                                ) : (
+                                                    <strong>{doc.codigo}</strong>
+                                                )}
                                                 <span className="secundario">
                                                     {fecha(doc.fecha)} · {euros.format(doc.total)}
                                                 </span>

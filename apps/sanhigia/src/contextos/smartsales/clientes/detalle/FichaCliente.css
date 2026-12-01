@@ -119,3 +119,13 @@
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--color-borde-sutil);
 }
+
+/* Código del presupuesto o pedido, enlace a su ficha. Anula el estilo de fila de ".FichaCliente .lista a"
+   (Clientes.css), que es para los enlaces que ocupan toda la fila. */
+.FichaCliente .lista .documento a.codigo-documento {
+    display: inline;
+    padding: 0;
+    border-bottom: none;
+    color: var(--color-primario);
+    text-decoration: underline;
+}
