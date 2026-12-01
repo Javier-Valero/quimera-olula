@@ -27,6 +27,7 @@ export const getUsuarioSmartsales = async (): Promise<UsuarioSmartsales> => {
         tipoTratoFarma: usuario.tratolicenciafarma ? String(usuario.tratolicenciafarma) : null,
         tipoTratoVentaProducto: usuario.tratoventaproducto ? String(usuario.tratoventaproducto) : null,
         tipoTratoTareaUnica: usuario.tratotareaunica ? String(usuario.tratotareaunica) : null,
+        tipoTratoCampania: usuario.tratocampaniacomercial ? String(usuario.tratocampaniacomercial) : null,
         grupo: usuario.group ?? null,
         empresa: usuario.company ?? null,
     };

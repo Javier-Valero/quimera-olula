@@ -18,6 +18,7 @@ const usuario = (datos: Partial<UsuarioSmartsales> = {}): UsuarioSmartsales => (
     tipoTratoFarma: null,
     tipoTratoVentaProducto: null,
     tipoTratoTareaUnica: null,
+    tipoTratoCampania: null,
     grupo: "Comerciales",
     empresa: 1,
     ...datos,

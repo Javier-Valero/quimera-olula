@@ -5,6 +5,7 @@ import {
     FormularioTrato,
     NuevoTratoAPI,
     OrigenTrato,
+    TipoTrato,
     TotalesTratos,
     TratoListaAPI,
 } from "./diseño.ts";
@@ -43,6 +44,10 @@ export const filtroTratos = (filtros: FiltrosTratos, conEstado = true) => {
 
 // Como legacy: tras crear un trato con contacto, si no está en la lista del agente se pregunta si
 // asociarlo; a Marketing no se le pregunta.
+// Tipos de trato que se pueden elegir: nunca el interno de las campañas comerciales, salvo que sea el actual.
+export const tiposTratoElegibles = (tipos: TipoTrato[], tipoTratoCampania: string | null, actual: string | null = null) =>
+    tipos.filter((t) => t.id !== tipoTratoCampania || t.id === actual);
+
 export const debePreguntarAsociar = (grupo: string | null, yaAsociado: boolean) =>
     !yaAsociado && !GRUPOS_MARKETING.includes(grupo ?? "");
 

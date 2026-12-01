@@ -17,7 +17,7 @@ import { FormularioNuevoContacto } from "../../contacto/crear/FormularioNuevoCon
 import { TipoProducto } from "../../nueva_tarea/diseño.ts";
 import { buscarClientes, buscarProductos, getNombreCliente } from "../../nueva_tarea/infraestructura.ts";
 import { FormularioTrato, TipoTrato } from "../diseño.ts";
-import { debePreguntarAsociar, erroresTrato, tratoParaAPI } from "../dominio.ts";
+import { debePreguntarAsociar, erroresTrato, tiposTratoElegibles, tratoParaAPI } from "../dominio.ts";
 import {
     asociarContactoAgente,
     buscarContactos,
@@ -181,7 +181,7 @@ export const NuevoTrato = () => {
                     label="Tipo de trato"
                     nombre="tipo_trato"
                     valor={formulario.idTipoTrato ?? ""}
-                    opciones={tipos.map((t) => ({ valor: t.id, descripcion: t.descripcion }))}
+                    opciones={tiposTratoElegibles(tipos, usuario?.tipoTratoCampania ?? null).map((t) => ({ valor: t.id, descripcion: t.descripcion }))}
                     onChange={(opcion) => cambiar({ idTipoTrato: opcion?.valor || null })}
                 />
 
