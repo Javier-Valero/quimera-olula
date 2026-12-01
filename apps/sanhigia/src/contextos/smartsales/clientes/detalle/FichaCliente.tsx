@@ -6,13 +6,13 @@ import { useContext, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { Tarea } from "../../comun/diseño.ts";
 import { rutasSmartsales } from "../../comun/rutas.ts";
-import { EtiquetaAfinidad } from "../../comun/componentes/EtiquetaAfinidad.tsx";
 import { LayoutSmartsales } from "../../comun/componentes/LayoutSmartsales.tsx";
 import { TarjetaTarea } from "../../comun/componentes/TarjetaTarea.tsx";
 import { Sugerencia } from "../../nueva_tarea/diseño.ts";
 import { getSugerencias } from "../../nueva_tarea/infraestructura.ts";
 import { DocumentoCliente, ResumenCliente, TipoDocumento, TratoFicha } from "../diseño.ts";
 import { AccionesContacto } from "../../comun/componentes/AccionesContacto.tsx";
+import { OportunidadesCliente } from "./OportunidadesCliente.tsx";
 import { TarjetaTrato } from "../../comun/componentes/TarjetaTrato.tsx";
 import { enlaceComoLlegar, enlaceEmail, enlaceLlamar, enlaceWhatsapp } from "../dominio.ts";
 import {
@@ -173,22 +173,7 @@ export const FichaCliente = () => {
 
                         <section className="tarjeta">
                             <h2>Oportunidades recomendadas</h2>
-                            {oportunidades.length === 0 && <p className="vacio">Sin recomendaciones para este cliente</p>}
-                            <ul className="oportunidades">
-                                {oportunidades.map((o) => (
-                                    <li key={o.codSubfamilia}>
-                                        <span>{o.descripcion}</span>
-                                        <EtiquetaAfinidad score={o.score} conPorcentaje />
-                                        <QBoton
-                                            variante="borde"
-                                            tamaño="pequeño"
-                                            enlace={rutasSmartsales.nuevoTratoDesde(codCliente, { tipo: "subfamilia", codigo: o.codSubfamilia })}
-                                        >
-                                            Crear trato
-                                        </QBoton>
-                                    </li>
-                                ))}
-                            </ul>
+                            <OportunidadesCliente codCliente={codCliente} oportunidades={oportunidades} />
                         </section>
                     </>
                 )}

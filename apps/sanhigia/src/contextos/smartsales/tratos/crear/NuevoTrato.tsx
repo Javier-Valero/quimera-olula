@@ -26,6 +26,7 @@ import {
     getDescripcionProducto,
     getFamilia,
     getFamiliaDeProducto,
+    getPrecioArticuloCliente,
     getPvpArticulo,
     getTiposTrato,
 } from "../infraestructura.ts";
@@ -80,7 +81,12 @@ export const NuevoTrato = () => {
             const [descripcion, valor, familia] = await intentar(() =>
                 Promise.all([
                     getDescripcionProducto(producto.tipo, producto.codigo),
-                    producto.tipo === "articulo" ? getPvpArticulo(producto.codigo) : Promise.resolve(0),
+                    // Con cliente, el precio de su tarifa (como el ERP); sin cliente, el PVP.
+                    producto.tipo !== "articulo"
+                        ? Promise.resolve(0)
+                        : cliente
+                          ? getPrecioArticuloCliente(cliente, producto.codigo)
+                          : getPvpArticulo(producto.codigo),
                     producto.tipo === "familia" ? getFamilia(producto.codigo) : getFamiliaDeProducto(producto.tipo, producto.codigo),
                 ])
             );

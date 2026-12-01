@@ -1,6 +1,16 @@
 import { LegacyAPI, legacyUrl } from "@olula/lib/api/legacy_api.ts";
 import { RestAPI } from "@olula/lib/api/rest_api.ts";
-import { ClienteElegido, Motivo, NuevaTareaAPI, Producto, Sugerencia, TipoProducto, TratoCliente } from "./diseño.ts";
+import {
+    ArticuloRecomendadoAPI,
+    ClienteElegido,
+    Motivo,
+    NuevaTareaAPI,
+    Producto,
+    Sugerencia,
+    TipoProducto,
+    TratoCliente,
+} from "./diseño.ts";
+import { articulosRecomendados } from "./dominio.ts";
 
 const LIMITE_BUSQUEDA = 20;
 
@@ -88,7 +98,7 @@ export const getSugerencias = async (codCliente: string): Promise<Sugerencia[]> 
     const codDir = await getDireccionFacturacion(codCliente);
     if (codDir === null) return [];
 
-    const respuesta = await LegacyAPI.get<{ data: { codsubfamilia: string; descripcion: string; score: number }[] }>(
+    const respuesta = await LegacyAPI.get<{ data: { codsubfamilia: string; descripcion: string; score: number; products?: ArticuloRecomendadoAPI[] }[] }>(
         legacyUrl("ss_recomendaciones", {
             action: "get_subfamilias_by_cliente",
             staticAction: true,
@@ -98,7 +108,12 @@ export const getSugerencias = async (codCliente: string): Promise<Sugerencia[]> 
             },
         })
     );
-    return respuesta.data.map((s) => ({ codSubfamilia: s.codsubfamilia, descripcion: s.descripcion, score: s.score }));
+    return respuesta.data.map((s) => ({
+        codSubfamilia: s.codsubfamilia,
+        descripcion: s.descripcion,
+        score: s.score,
+        articulos: articulosRecomendados(s.products),
+    }));
 };
 
 // Todos los motivos, también los desactivados: al crear una tarea solo se ofrecen los activos, pero al editar
