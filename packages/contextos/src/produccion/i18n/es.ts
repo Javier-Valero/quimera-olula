@@ -336,4 +336,15 @@ export const es = {
         errGuardar: "Error al guardar la sección",
         errBorrar: "Error al borrar la sección",
     },
+    centro_coste: {
+        titulo: "Centros de coste",
+        nuevo: "Nuevo centro de coste",
+        borrar: "Borrar centro de coste",
+        confirmarBorrar: "¿Está seguro de que desea borrar el centro de coste \"{{id}}\"?",
+        selector: "Centro de coste",
+        tipoDeCentro: "Tipo de centro",
+        errCrear: "Error al crear el centro de coste",
+        errGuardar: "Error al guardar el centro de coste",
+        errBorrar: "Error al borrar el centro de coste",
+    },
 } as const;
