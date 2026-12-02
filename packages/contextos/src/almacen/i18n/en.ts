@@ -878,6 +878,13 @@ export const en: Traduccion<typeof es> = {
         pasosPersonalizadosPickValorDropValor2: "Custom steps: pick {{valor}} / drop {{valor2}}",
         confirmarTerminarOrden: "Confirm finishing order",
         estaSeguroDeQueDeseaTerminar: "Are you sure you want to finish the order \"{{descripcion}}\"?",
+        etiquetasAImpresora: "Labels to printer",
+        imprimirEtiquetasDeCaja: "Print box labels",
+        cargandoImpresoras: "Loading printers…",
+        noHayImpresorasDeEtiquetas: "No label printer has been set up.",
+        impresora: "Printer",
+        imprimir: "Print",
+        errorAlImprimirLasEtiquetas: "Error printing the labels",
     },
     pasillo: {
         borrarPasillo: "Delete aisle",

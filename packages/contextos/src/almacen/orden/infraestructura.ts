@@ -576,7 +576,7 @@ export const postImprimirEtiquetasOrden: PostImprimirEtiquetasOrden = async (ord
     await RestAPI.post(
         `/almacen/caja/imprimir-etiquetas-por-orden-origen/${ordenId}`,
         { impresora },
-        "Error al imprimir las etiquetas",
+        tAlmacen("orden.errorAlImprimirLasEtiquetas"),
     );
 };
 

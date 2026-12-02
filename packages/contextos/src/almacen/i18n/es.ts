@@ -879,6 +879,13 @@ export const es = {
         pasosPersonalizadosPickValorDropValor2: "Pasos personalizados: pick {{valor}} / drop {{valor2}}",
         confirmarTerminarOrden: "Confirmar terminar orden",
         estaSeguroDeQueDeseaTerminar: "¿Está seguro de que desea terminar la orden \"{{descripcion}}\"?",
+        etiquetasAImpresora: "Etiquetas a impresora",
+        imprimirEtiquetasDeCaja: "Imprimir etiquetas de caja",
+        cargandoImpresoras: "Cargando impresoras…",
+        noHayImpresorasDeEtiquetas: "No hay ninguna impresora de etiquetas dada de alta.",
+        impresora: "Impresora",
+        imprimir: "Imprimir",
+        errorAlImprimirLasEtiquetas: "Error al imprimir las etiquetas",
     },
     pasillo: {
         borrarPasillo: "Borrar pasillo",
