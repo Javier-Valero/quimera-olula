@@ -358,4 +358,15 @@ export const es = {
         errGuardar: "Error al guardar el tipo de centro de coste",
         errBorrar: "Error al borrar el tipo de centro de coste",
     },
+    tipo_tarea: {
+        titulo: "Tipos de tarea",
+        nuevo: "Nuevo tipo de tarea",
+        borrar: "Borrar tipo de tarea",
+        confirmarBorrar: "¿Está seguro de que desea borrar el tipo de tarea \"{{id}}\"? No se puede si lo usan tipos de proceso.",
+        selector: "Tipo de tarea",
+        tiempoMedio: "Tiempo medio",
+        errCrear: "Error al crear el tipo de tarea",
+        errGuardar: "Error al guardar el tipo de tarea",
+        errBorrar: "Error al borrar el tipo de tarea",
+    },
 } as const;

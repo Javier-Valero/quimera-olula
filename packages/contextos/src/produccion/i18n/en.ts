@@ -357,4 +357,15 @@ export const en: Traduccion<typeof es> = {
         errGuardar: "Error saving the cost centre type",
         errBorrar: "Error deleting the cost centre type",
     },
+    tipo_tarea: {
+        titulo: "Task types",
+        nuevo: "New task type",
+        borrar: "Delete task type",
+        confirmarBorrar: "Are you sure you want to delete task type \"{{id}}\"? It can't be deleted if process types use it.",
+        selector: "Task type",
+        tiempoMedio: "Average time",
+        errCrear: "Error creating the task type",
+        errGuardar: "Error saving the task type",
+        errBorrar: "Error deleting the task type",
+    },
 };
