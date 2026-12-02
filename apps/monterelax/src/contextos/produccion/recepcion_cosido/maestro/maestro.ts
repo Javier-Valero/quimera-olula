@@ -4,7 +4,11 @@ import {
     ProcesarListaActivaEntidades,
 } from "@olula/lib/ListaActivaEntidades.js";
 import { TareaCosido } from "../diseño.ts";
-import { mensajeTareasTerminadas, validarSeleccionAlbaran } from "../dominio.ts";
+import {
+    mensajeTareasTerminadas,
+    puedeAlbaranarse,
+    validarSeleccionAlbaran,
+} from "../dominio.ts";
 import { getTareasCosido, patchRecibirCosido } from "../infraestructura.ts";
 import {
     ContextoMaestroRecepcionCosido,
@@ -22,9 +26,9 @@ const conTareas =
 
 export const Tareas = accionesListaActivaEntidades(conTareas);
 
-/** Quita de la selección las filas que ya no están en la lista. */
+/** Quita de la selección las filas que ya no están en la lista o ya están albaranadas. */
 const depurarSeleccion = (ctx: ContextoMaestroRecepcionCosido): ContextoMaestroRecepcionCosido => {
-    const ids = new Set(ctx.tareas.lista.map((t) => t.id));
+    const ids = new Set(ctx.tareas.lista.filter(puedeAlbaranarse).map((t) => t.id));
     return { ...ctx, seleccionadas: ctx.seleccionadas.filter((id) => ids.has(id)) };
 };
 

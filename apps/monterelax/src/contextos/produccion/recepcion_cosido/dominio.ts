@@ -1,5 +1,5 @@
 import { ClausulaFiltro, Criteria } from "@olula/lib/diseño.ts";
-import { AlbaranCosidoPrevisto, TareaCosido } from "./diseño.ts";
+import { AlbaranCosidoPrevisto, ModeloSinTarifa, TareaCosido } from "./diseño.ts";
 
 /** Filas por página (el listado pide más al hacer scroll). */
 export const LIMITE_TAREAS_COSIDO = 100;
@@ -53,36 +53,77 @@ export type ResultadoValidacionAlbaran =
     | { valido: true; albaranes: AlbaranCosidoPrevisto[] }
     | { valido: false; error: string };
 
+const claveModelo = (g: ModeloSinTarifa) => `${g.modelo}|${g.configuracion ?? ""}`;
+
+/** Unidades sin tarifa agrupadas por modelo y configuración, ordenadas. */
+const agruparSinTarifa = (tareas: TareaCosido[]): ModeloSinTarifa[] => {
+    const grupos = new Map<string, ModeloSinTarifa>();
+    for (const t of tareas) {
+        const clave = `${t.modelo}|${t.configuracion ?? ""}`;
+        const grupo = grupos.get(clave) ?? { modelo: t.modelo, configuracion: t.configuracion, unidades: [] };
+        if (!grupo.unidades.includes(t.unidadId)) grupo.unidades.push(t.unidadId);
+        grupos.set(clave, grupo);
+    }
+    return [...grupos.values()]
+        .map((g) => ({ ...g, unidades: [...g.unidades].sort() }))
+        .sort((a, b) => claveModelo(a).localeCompare(claveModelo(b)));
+};
+
 /**
  * Albaranes de cosido que saldrían de la selección: uno por cosedor y su
- * proveedor, ordenados por cosedor. Error si no hay nada seleccionado.
+ * proveedor, ordenados por cosedor, con su importe según la tarifa del
+ * proveedor y las unidades que no tienen tarifa. Error si no hay nada
+ * seleccionado.
  */
 export const validarSeleccionAlbaran = (
     seleccionadas: string[],
     tareas: TareaCosido[]
 ): ResultadoValidacionAlbaran => {
-    const elegidas = tareas.filter((t) => seleccionadas.includes(t.id));
+    const elegidas = tareas.filter((t) => seleccionadas.includes(t.id) && puedeAlbaranarse(t));
     if (elegidas.length === 0) {
         return { valido: false, error: "No hay unidades seleccionadas" };
     }
-    const grupos = new Map<string, AlbaranCosidoPrevisto>();
+    const grupos = new Map<string, TareaCosido[]>();
     for (const t of elegidas) {
         const clave = `${t.cosedorId}|${t.proveedorId ?? ""}`;
-        const grupo = grupos.get(clave) ?? {
-            cosedorId: t.cosedorId,
-            cosedor: t.cosedor,
-            proveedorId: t.proveedorId,
-            proveedor: t.proveedor,
-            unidades: [],
-        };
-        if (!grupo.unidades.includes(t.unidadId)) grupo.unidades.push(t.unidadId);
+        const grupo = grupos.get(clave) ?? [];
+        if (!grupo.some((g) => g.unidadId === t.unidadId)) grupo.push(t);
         grupos.set(clave, grupo);
     }
     const albaranes = [...grupos.values()]
-        .map((g) => ({ ...g, unidades: [...g.unidades].sort() }))
+        .map(([primera, ...resto]): AlbaranCosidoPrevisto => {
+            const filas = [primera, ...resto];
+            return {
+                cosedorId: primera.cosedorId,
+                cosedor: primera.cosedor,
+                proveedorId: primera.proveedorId,
+                proveedor: primera.proveedor,
+                unidades: filas.map((t) => t.unidadId).sort(),
+                importe: filas.reduce((total, t) => total + (t.precioCosido ?? 0), 0),
+                sinTarifa:
+                    primera.proveedorId === null
+                        ? []
+                        : agruparSinTarifa(filas.filter((t) => t.precioCosido === null)),
+            };
+        })
         .sort((a, b) => a.cosedor.localeCompare(b.cosedor));
     return { valido: true, albaranes };
 };
+
+/**
+ * Solo se genera albarán para los cosedores con proveedor asociado y si todas
+ * sus unidades tienen tarifa de cosido (sin precio no se puede albaranar).
+ */
+export const seGeneraAlbaran = (a: AlbaranCosidoPrevisto): boolean =>
+    a.proveedorId !== null && a.sinTarifa.length === 0;
+
+/** Con proveedor pero con alguna unidad sin tarifa: se informa y no se genera. */
+export const faltaTarifa = (a: AlbaranCosidoPrevisto): boolean =>
+    a.proveedorId !== null && a.sinTarifa.length > 0;
+
+/** Total de importe de los albaranes del resumen. */
+export const importeAlbaranes = (albaranes: AlbaranCosidoPrevisto[]): number =>
+    albaranes.reduce((total, a) => total + a.importe, 0);
 
 /** Total de unidades del resumen (una unidad con dos cosedores cuenta en cada albarán). */
 export const totalUnidadesAlbaranes = (albaranes: AlbaranCosidoPrevisto[]): number =>
@@ -134,6 +175,9 @@ export const rangoAtajoFecha = (atajo: string, hoy: Date = new Date()): [string,
 };
 
 export const puedeRecibirse = (t: TareaCosido): boolean => t.estado === "pendiente";
+
+/** Una fila ya albaranada no se puede volver a seleccionar para albarán. */
+export const puedeAlbaranarse = (t: TareaCosido): boolean => !t.albaranado;
 
 export const mensajeTareasTerminadas = (id: string): string =>
     `Tareas de unidad ${id} terminadas correctamente`;

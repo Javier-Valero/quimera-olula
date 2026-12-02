@@ -35,8 +35,8 @@
         font-variant-numeric: tabular-nums;
     }
 
-    .sin-proveedor {
-        color: var(--color-texto-secundario);
-        font-style: italic;
+    .q-aviso ul {
+        margin: var(--espaciado-xs) 0 0;
+        padding-left: var(--espaciado-l);
     }
 }

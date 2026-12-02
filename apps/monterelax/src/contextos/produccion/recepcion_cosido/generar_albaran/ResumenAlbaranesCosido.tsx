@@ -2,15 +2,26 @@ import { QAviso } from "@olula/componentes/atomos/qaviso.tsx";
 import { QModalConfirmacion } from "@olula/componentes/moleculas/qmodalconfirmacion.tsx";
 import { EmitirEvento } from "@olula/lib/diseño.js";
 import { AlbaranCosidoPrevisto } from "../diseño.ts";
-import { totalUnidadesAlbaranes } from "../dominio.ts";
+import {
+    faltaTarifa,
+    importeAlbaranes,
+    seGeneraAlbaran,
+    totalUnidadesAlbaranes,
+} from "../dominio.ts";
 import "./ResumenAlbaranesCosido.css";
 
-const textoProveedor = (a: AlbaranCosidoPrevisto) =>
-    a.proveedorId ? `${a.proveedorId} · ${a.proveedor ?? ""}` : "Sin proveedor";
+const plural = (n: number, singular: string, varios: string) =>
+    `${n} ${n === 1 ? singular : varios}`;
+
+const euros = (n: number) =>
+    n.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
+
+const clave = (a: AlbaranCosidoPrevisto) => `${a.cosedorId}|${a.proveedorId ?? ""}`;
 
 /**
  * Resumen de los albaranes de cosido que saldrían de la selección, uno por
- * cosedor y proveedor. Todavía no genera nada: aceptar y cancelar cierran.
+ * cosedor y proveedor. Los cosedores sin proveedor y los albaranes con
+ * alguna unidad sin tarifa de cosido se informan pero no se generan. Todavía no genera nada: aceptar y cancelar cierran.
  */
 export const ResumenAlbaranesCosido = ({
     albaranes,
@@ -19,8 +30,10 @@ export const ResumenAlbaranesCosido = ({
     albaranes: AlbaranCosidoPrevisto[];
     publicar: EmitirEvento;
 }) => {
-    const sinProveedor = albaranes.filter((a) => !a.proveedorId);
-    const total = totalUnidadesAlbaranes(albaranes);
+    const generables = albaranes.filter(seGeneraAlbaran);
+    const sinProveedor = albaranes.filter((a) => a.proveedorId === null);
+    const sinTarifa = albaranes.filter(faltaTarifa);
+    const total = totalUnidadesAlbaranes(generables);
 
     return (
         <QModalConfirmacion
@@ -32,45 +45,93 @@ export const ResumenAlbaranesCosido = ({
         >
             <div className="ResumenAlbaranesCosido">
                 <p>
-                    Se generarán <strong>{albaranes.length}</strong>{" "}
-                    {albaranes.length === 1 ? "albarán" : "albaranes"} con{" "}
-                    <strong>{total}</strong> {total === 1 ? "unidad" : "unidades"}.
+                    {generables.length > 0 ? (
+                        <>
+                            Se generarán{" "}
+                            <strong>{plural(generables.length, "albarán", "albaranes")}</strong> con{" "}
+                            <strong>{plural(total, "unidad", "unidades")}</strong> por{" "}
+                            <strong>{euros(importeAlbaranes(generables))}</strong>.
+                        </>
+                    ) : (
+                        "No se generará ningún albarán."
+                    )}
                 </p>
-                {sinProveedor.length > 0 && (
-                    <QAviso variante="advertencia">
-                        {sinProveedor.length === 1 ? "El cosedor " : "Los cosedores "}
-                        {sinProveedor.map((a) => a.cosedor).join(", ")}{" "}
-                        {sinProveedor.length === 1 ? "no tiene" : "no tienen"} proveedor asociado.
+
+                {generables.length > 0 && (
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Proveedor</th>
+                                <th>Cosedor</th>
+                                <th className="numero">Unidades</th>
+                                <th className="numero">Importe</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {generables.map((a) => (
+                                <tr key={clave(a)}>
+                                    <td>
+                                        {a.proveedorId} · {a.proveedor ?? ""}
+                                    </td>
+                                    <td>{a.cosedor}</td>
+                                    <td className="numero" title={a.unidades.join(", ")}>
+                                        {a.unidades.length}
+                                    </td>
+                                    <td className="numero">{euros(a.importe)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                        {generables.length > 1 && (
+                            <tfoot>
+                                <tr>
+                                    <td colSpan={2}>Total</td>
+                                    <td className="numero">{total}</td>
+                                    <td className="numero">{euros(importeAlbaranes(generables))}</td>
+                                </tr>
+                            </tfoot>
+                        )}
+                    </table>
+                )}
+
+                {sinTarifa.length > 0 && (
+                    <QAviso variante="error">
+                        <p>No se generan (unidades sin tarifa de cosido del proveedor):</p>
+                        <ul>
+                            {sinTarifa.map((a) => (
+                                <li key={clave(a)}>
+                                    {a.proveedorId} · {a.proveedor ?? ""} ({a.cosedor}):
+                                    <ul>
+                                        {a.sinTarifa.map((m) => (
+                                            <li
+                                                key={`${m.modelo}|${m.configuracion ?? ""}`}
+                                                title={m.unidades.join(", ")}
+                                            >
+                                                {m.modelo}
+                                                {m.configuracion ? `, ${m.configuracion}` : ""}:{" "}
+                                                {plural(m.unidades.length, "unidad", "unidades")}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </li>
+                            ))}
+                        </ul>
                     </QAviso>
                 )}
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Proveedor</th>
-                            <th>Cosedor</th>
-                            <th className="numero">Unidades</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {albaranes.map((a) => (
-                            <tr key={`${a.cosedorId}|${a.proveedorId ?? ""}`}>
-                                <td className={a.proveedorId ? "" : "sin-proveedor"}>
-                                    {textoProveedor(a)}
-                                </td>
-                                <td>{a.cosedor}</td>
-                                <td className="numero" title={a.unidades.join(", ")}>
-                                    {a.unidades.length}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colSpan={2}>Total</td>
-                            <td className="numero">{total}</td>
-                        </tr>
-                    </tfoot>
-                </table>
+
+                {sinProveedor.length > 0 && (
+                    <QAviso variante="advertencia">
+                        <p>
+                            No se albaranan (cosedor sin proveedor asociado):
+                        </p>
+                        <ul>
+                            {sinProveedor.map((a) => (
+                                <li key={clave(a)} title={a.unidades.join(", ")}>
+                                    {a.cosedor}: {plural(a.unidades.length, "unidad", "unidades")}
+                                </li>
+                            ))}
+                        </ul>
+                    </QAviso>
+                )}
             </div>
         </QModalConfirmacion>
     );

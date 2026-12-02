@@ -289,6 +289,8 @@ export type QTablaProps<T extends Entidad> = {
   seleccionadasIds?: string[];
   onMultiSeleccionToggle?: (id: string) => void;
   onSetSeleccionadas?: (ids: string[]) => void;
+  /** En multiselección, si la fila se puede marcar (por defecto, todas). */
+  esSeleccionable?: (entidad: T) => boolean;
 };
 
 export const QTablaControlada = <T extends Entidad>({
@@ -305,6 +307,7 @@ export const QTablaControlada = <T extends Entidad>({
   seleccionadasIds,
   onMultiSeleccionToggle,
   onSetSeleccionadas,
+  esSeleccionable = () => true,
 }: QTablaProps<T>) => {
   const modoMulti = seleccionadasIds !== undefined;
 
@@ -358,22 +361,23 @@ export const QTablaControlada = <T extends Entidad>({
       })
     : cols;
 
+  const seleccionables = modoMulti ? datos.filter(esSeleccionable) : [];
   const todosSeleccionados =
     modoMulti &&
-    datos.length > 0 &&
-    datos.every((e) => seleccionadasIds!.includes(e.id));
+    seleccionables.length > 0 &&
+    seleccionables.every((e) => seleccionadasIds!.includes(e.id));
   const algunoSeleccionado =
-    modoMulti && datos.some((e) => seleccionadasIds!.includes(e.id));
+    modoMulti && seleccionables.some((e) => seleccionadasIds!.includes(e.id));
 
   const toggleTodos = () => {
     if (!onSetSeleccionadas) return;
     if (todosSeleccionados) {
-      const idsEnPagina = new Set(datos.map((e) => e.id));
+      const idsEnPagina = new Set(seleccionables.map((e) => e.id));
       onSetSeleccionadas(
         seleccionadasIds!.filter((id) => !idsEnPagina.has(id))
       );
     } else {
-      const idsNuevas = datos
+      const idsNuevas = seleccionables
         .filter((e) => !seleccionadasIds!.includes(e.id))
         .map((e) => e.id);
       onSetSeleccionadas([...seleccionadasIds!, ...idsNuevas]);
@@ -399,6 +403,7 @@ export const QTablaControlada = <T extends Entidad>({
                   <input
                     type="checkbox"
                     checked={todosSeleccionados}
+                    disabled={seleccionables.length === 0}
                     ref={(el) => {
                       if (el)
                         el.indeterminate =
@@ -440,6 +445,10 @@ export const QTablaControlada = <T extends Entidad>({
                       <input
                         type="checkbox"
                         checked={seleccionadasIds!.includes(entidad.id)}
+                        disabled={
+                          !seleccionadasIds!.includes(entidad.id) &&
+                          !esSeleccionable(entidad)
+                        }
                         onChange={() => onMultiSeleccionToggle?.(entidad.id)}
                       />
                     </td>

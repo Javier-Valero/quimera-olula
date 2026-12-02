@@ -17,11 +17,13 @@ const urlUnidadProducto = "/produccion/unidad_producto";
 interface TareaCosidoApi {
     id: string;
     modelo: string;
+    configuracion: string | null;
     tela_id: string;
     cosedor_id: string;
     cosedor: string;
     proveedor_id: string | null;
     proveedor: string | null;
+    precio_cosido: number | null;
     fecha_salida: string | null;
     cosido: boolean;
     fecha_cosido: string | null;
@@ -39,11 +41,13 @@ export const tareaCosidoDesdeApi = (t: TareaCosidoApi): TareaCosido => ({
     id: idFilaTareaCosido(t.id, t.cosedor_id),
     unidadId: t.id,
     modelo: t.modelo,
+    configuracion: t.configuracion,
     telaId: t.tela_id,
     cosedorId: t.cosedor_id,
     cosedor: t.cosedor,
     proveedorId: t.proveedor_id,
     proveedor: t.proveedor,
+    precioCosido: t.precio_cosido,
     fechaSalida: t.fecha_salida,
     cosido: t.cosido,
     fechaCosido: t.fecha_cosido,

@@ -10,6 +10,7 @@ import { TareaCosido } from "../diseño.ts";
 import {
     ajustarCriteriaRecepcionCosido,
     criteriaRecepcionCosidoInicial,
+    puedeAlbaranarse,
     formatearFecha,
     puedeRecibirse,
 } from "../dominio.ts";
@@ -100,6 +101,7 @@ export const MaestroRecepcionCosido = () => {
                 onModoMultiseleccionChanged={setMultiseleccion}
                 seleccionadas={ctx.seleccionadas}
                 onMultiSeleccion={(ids) => emitir("seleccionadas_cambiadas", ids)}
+                esSeleccionable={puedeAlbaranarse}
                 renderAcciones={() => (
                     <div className="maestro-botones">
                         <QBoton onClick={() => emitir("generacion_albaran_solicitada")}>

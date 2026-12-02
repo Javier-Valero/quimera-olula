@@ -8,6 +8,10 @@ import {
     mensajeTareasTerminadas,
     validarSeleccionAlbaran,
     totalUnidadesAlbaranes,
+    puedeAlbaranarse,
+    seGeneraAlbaran,
+    faltaTarifa,
+    importeAlbaranes,
     ajustarCriteriaRecepcionCosido,
     criteriaRecepcionCosidoInicial,
 } from "./dominio.ts";
@@ -16,11 +20,13 @@ const tarea: TareaCosido = {
     id: "UP001-C1",
     unidadId: "UP001",
     modelo: "M1",
+    configuracion: "B1B",
     telaId: "T9",
     cosedorId: "C1",
     cosedor: "Ana",
     proveedorId: null,
     proveedor: null,
+    precioCosido: null,
     fechaSalida: "2024-01-15",
     cosido: false,
     fechaCosido: null,
@@ -64,6 +70,8 @@ describe("recepcion_cosido dominio", () => {
     test("derivados de fila", () => {
         expect(puedeRecibirse(tarea)).toBe(true);
         expect(puedeRecibirse({ ...tarea, estado: "recibida" })).toBe(false);
+        expect(puedeAlbaranarse(tarea)).toBe(true);
+        expect(puedeAlbaranarse({ ...tarea, albaranado: true })).toBe(false);
     });
 
     describe("ajustarCriteriaRecepcionCosido", () => {
@@ -99,7 +107,8 @@ describe("recepcion_cosido dominio", () => {
             cosedorId: string,
             cosedor: string,
             proveedorId: string | null = null,
-            proveedor: string | null = null
+            proveedor: string | null = null,
+            precioCosido: number | null = proveedorId ? 10 : null
         ): TareaCosido => ({
             ...tarea,
             id: `${unidadId}-${cosedorId}`,
@@ -108,6 +117,7 @@ describe("recepcion_cosido dominio", () => {
             cosedor,
             proveedorId,
             proveedor,
+            precioCosido,
             estado: "recibida",
         });
         const tareas = [
@@ -131,11 +141,54 @@ describe("recepcion_cosido dominio", () => {
             expect(r).toEqual({
                 valido: true,
                 albaranes: [
-                    { cosedorId: "C1", cosedor: "Ana", proveedorId: null, proveedor: null, unidades: ["UP1", "UP3"] },
-                    { cosedorId: "C2", cosedor: "Luis", proveedorId: "P1", proveedor: "Taller", unidades: ["UP1", "UP2"] },
+                    {
+                        cosedorId: "C1", cosedor: "Ana", proveedorId: null, proveedor: null,
+                        unidades: ["UP1", "UP3"], importe: 0, sinTarifa: [],
+                    },
+                    {
+                        cosedorId: "C2", cosedor: "Luis", proveedorId: "P1", proveedor: "Taller",
+                        unidades: ["UP1", "UP2"], importe: 20, sinTarifa: [],
+                    },
                 ],
             });
             expect(r.valido && totalUnidadesAlbaranes(r.albaranes)).toBe(4);
+        });
+        test("las filas ya albaranadas no entran", () => {
+            const conAlbaranada = [...tareas, { ...recibida("UP9", "C1", "Ana"), albaranado: true }];
+            expect(validarSeleccionAlbaran(["UP9-C1"], conAlbaranada).valido).toBe(false);
+            const r = validarSeleccionAlbaran(["UP9-C1", "UP3-C1"], conAlbaranada);
+            expect(r.valido && r.albaranes.map((a) => a.unidades)).toEqual([["UP3"]]);
+        });
+        test("solo se genera albarán con proveedor", () => {
+            const r = validarSeleccionAlbaran(["UP2-C2", "UP3-C1"], tareas);
+            expect(r.valido && r.albaranes.map(seGeneraAlbaran)).toEqual([false, true]);
+        });
+        test("sin tarifa de alguna unidad no se genera el albarán", () => {
+            const conSinTarifa = [
+                ...tareas,
+                { ...recibida("UP7", "C2", "Luis", "P1", "Taller", null), modelo: "M2", configuracion: "BXB" },
+                { ...recibida("UP5", "C2", "Luis", "P1", "Taller", null), modelo: "M2", configuracion: "BXB" },
+                { ...recibida("UP6", "C2", "Luis", "P1", "Taller", null), modelo: "M1", configuracion: null },
+            ];
+            const r = validarSeleccionAlbaran(["UP2-C2", "UP7-C2", "UP5-C2", "UP6-C2"], conSinTarifa);
+            expect(r.valido).toBe(true);
+            if (!r.valido) return;
+            const [albaran] = r.albaranes;
+            expect(albaran.sinTarifa).toEqual([
+                { modelo: "M1", configuracion: null, unidades: ["UP6"] },
+                { modelo: "M2", configuracion: "BXB", unidades: ["UP5", "UP7"] },
+            ]);
+            expect(albaran.importe).toBe(10);
+            expect(seGeneraAlbaran(albaran)).toBe(false);
+            expect(faltaTarifa(albaran)).toBe(true);
+        });
+        test("sin proveedor no se informa la tarifa", () => {
+            const r = validarSeleccionAlbaran(["UP3-C1"], tareas);
+            expect(r.valido && [faltaTarifa(r.albaranes[0]), r.albaranes[0].sinTarifa]).toEqual([false, []]);
+        });
+        test("importe total de los albaranes", () => {
+            const r = validarSeleccionAlbaran(["UP2-C2", "UP1-C2", "UP3-C1"], tareas);
+            expect(r.valido && importeAlbaranes(r.albaranes)).toBe(20);
         });
         test("solo entran las filas seleccionadas", () => {
             const r = validarSeleccionAlbaran(["UP3-C1"], tareas);
