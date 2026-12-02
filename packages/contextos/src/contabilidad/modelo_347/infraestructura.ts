@@ -254,9 +254,15 @@ export const deleteRegistroModelo347 = async (id: string, registroId: string): P
 };
 
 export const calcularModelo347 = async (id: string): Promise<ResultadoCalculoModelo347> => {
-    const r = await RestAPI.query<object, { registros: number; avisos: string[] }>(
-        `${baseUrl}/${id}/calcular`, {}, tContabilidad("modelo_347.errorAlCalcular"));
-    return { registros: r.registros, avisos: r.avisos ?? [] };
+    const r = await RestAPI.query<
+        object, { registros: number; avisos: string[]; con_email?: number; sin_email?: number }
+    >(`${baseUrl}/${id}/calcular`, {}, tContabilidad("modelo_347.errorAlCalcular"));
+    return {
+        registros: r.registros,
+        avisos: r.avisos ?? [],
+        conEmail: r.con_email ?? 0,
+        sinEmail: r.sin_email ?? 0,
+    };
 };
 
 export const calcularEmailsModelo347 = async (id: string): Promise<ResultadoEmailsModelo347> => {

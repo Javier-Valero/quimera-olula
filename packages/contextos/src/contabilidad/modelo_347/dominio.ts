@@ -147,7 +147,9 @@ export const validarModelo347 = (modelo: Modelo347): string | true =>
         : true;
 
 export const textoResultadoCalculo = (r: ResultadoCalculoModelo347): string =>
-    [tContabilidad("modelo_347.resultadoCalculo", { registros: r.registros }), ...r.avisos].join("\n");
+    [tContabilidad("modelo_347.resultadoCalculo", {
+        registros: r.registros, conEmail: r.conEmail, sinEmail: r.sinEmail,
+    }), ...r.avisos].join("\n");
 
 export const textoResultadoEmails = (r: ResultadoEmailsModelo347): string =>
     tContabilidad("modelo_347.resultadoEmails", { conEmail: r.conEmail, sinEmail: r.sinEmail });

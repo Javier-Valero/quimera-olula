@@ -79,6 +79,9 @@ export interface RegistroModelo347 extends Entidad {
 export interface ResultadoCalculoModelo347 {
     registros: number;
     avisos: string[];
+    /** Al calcular también se buscan los emails de envío. */
+    conEmail: number;
+    sinEmail: number;
 }
 
 export interface ResultadoEmailsModelo347 {

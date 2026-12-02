@@ -884,7 +884,7 @@ export const es = {
         confirmaBorrarRegistro: "¿Confirma borrar el registro de {{nombre}} ({{nif}})?",
         guardar: "Guardar",
         faltaJustificanteAnterior: "Una declaración complementaria o sustitutiva necesita el justificante de la declaración anterior",
-        resultadoCalculo: "Registros calculados: {{registros}}.",
+        resultadoCalculo: "Registros calculados: {{registros}} ({{conEmail}} con email y {{sinEmail}} sin email).",
         resultadoEmails: "Registros con email: {{conEmail}}. Sin email: {{sinEmail}}.",
         resultadoEnvio: "Correos enviados: {{enviados}}.",
         errorAlCrear: "Error al crear el modelo 347",

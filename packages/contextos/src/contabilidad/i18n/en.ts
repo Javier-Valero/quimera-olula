@@ -883,7 +883,7 @@ export const en: Traduccion<typeof es> = {
         confirmaBorrarRegistro: "Delete the record of {{nombre}} ({{nif}})?",
         guardar: "Save",
         faltaJustificanteAnterior: "A supplementary or substitute return needs the previous return receipt",
-        resultadoCalculo: "Records calculated: {{registros}}.",
+        resultadoCalculo: "Records calculated: {{registros}} ({{conEmail}} with email, {{sinEmail}} without).",
         resultadoEmails: "Records with email: {{conEmail}}. Without email: {{sinEmail}}.",
         resultadoEnvio: "Emails sent: {{enviados}}.",
         errorAlCrear: "Error creating form 347",

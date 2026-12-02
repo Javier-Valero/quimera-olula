@@ -9,6 +9,7 @@ import {
     nuevoModelo347Inicial,
     nombreFicheroModelo347,
     registrosPorEnviar,
+    textoResultadoCalculo,
     validarModelo347,
 } from "../dominio.ts";
 import { cambiosRegistroModelo347 } from "../cambiar_registro/cambiar_registro.ts";
@@ -108,5 +109,15 @@ describe("modelo 347 declarante desde la empresa", () => {
         localStorage.setItem("whoami", JSON.stringify({ empresas: [{ id: 1, nombre: "Uno" }] }));
         expect(hayVariasEmpresas(empresasDelUsuario())).toBe(false);
         localStorage.removeItem("whoami");
+    });
+});
+
+describe("modelo 347 resultado del cálculo", () => {
+    test("dice cuántos registros tienen email (el cálculo también los busca)", () => {
+        const texto = textoResultadoCalculo({ registros: 3, avisos: ["aviso"], conEmail: 2, sinEmail: 1 });
+
+        expect(texto).toContain("3");
+        expect(texto).toContain("2");
+        expect(texto.split("\n")).toHaveLength(2);
     });
 });
