@@ -1,4 +1,7 @@
 import { OlulaWordmark } from "@olula/componentes/tema/Olula.jsx";
+import {
+    IconBuildingFactory2, IconBuildingStore, IconSeedling, IconTool, IconTrendingUp, IconTruck,
+} from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { Periodicidad } from "../../saas_suscripcion/diseño.ts";
@@ -36,6 +39,38 @@ const PREGUNTAS = [
  * Es la página de acceso de quien llega sin sesión; el login queda en un enlace.
  */
 
+
+/** Las tres etapas de crecimiento con Olula. */
+const PASOS = [
+    {
+        Icono: IconSeedling,
+        titulo: "Arranque",
+        lema: "Solo lo necesario.",
+        texto: "Empiezas con lo básico y activas capacidades cuando te hacen falta. Muchas incluyen un analizador de retorno de la inversión (ROI) que te dice si ya te sale rentable dar el paso.",
+    },
+    {
+        Icono: IconTrendingUp,
+        titulo: "Evolución",
+        lema: "La tecnología se adapta a ti.",
+        texto: "Olula te marca un camino para crecer en cada momento, sin cambiar de programa y sin migrar datos. Vas sumando capacidades a medida que tu empresa las pide.",
+    },
+    {
+        Icono: IconTool,
+        titulo: "Punto de inflexión",
+        lema: "Desarrollo a medida y soporte directo.",
+        texto: "Cuando necesitas algo que va más allá del SaaS, das el salto a cliente a medida: desarrollos específicos para tu empresa y acceso directo a nuestro equipo.",
+    },
+];
+
+/** Ejemplos de cómo va creciendo una empresa en Olula, activando capacidades por orden. */
+const CAMINOS = [
+    { sector: "Retail", Icono: IconBuildingStore, pasos: ["TPV", "Multitienda", "Ecommerce", "Retail 360", "B2B"] },
+    { sector: "Distribución", Icono: IconTruck, pasos: ["Almacén", "Trazabilidad", "Agencias de transporte", "SGA", "B2B"] },
+    {
+        sector: "Producción", Icono: IconBuildingFactory2,
+        pasos: ["Escandallo", "Procesos", "Seguimiento en planta", "Integración de proveedores", "Agencias de transporte", "B2B"],
+    },
+];
 
 /** Contacto comercial (el mismo de las landings de yeboyebo.es). */
 const ENLACE_CONTACTO =
@@ -106,7 +141,7 @@ export const Landing = () => {
         <div className={estilos.pagina}>
             <header className={estilos.cabecera}>
                 <div className={estilos.cabeceraContenido}>
-                    <Link to="/bienvenida" className={estilos.logo} aria-label="Olula, inicio">
+                    <Link to="/" className={estilos.logo} aria-label="Olula, inicio">
                         <OlulaWordmark color="currentColor" bowlColor="currentColor" className="" style={{ height: "1.75rem", width: "auto", display: "block" }} />
                     </Link>
                     <Link to="/login" className={estilos.entrar}>Entrar</Link>
@@ -116,10 +151,11 @@ export const Landing = () => {
             <main>
                 <div className={estilos.heroFondo}>
                     <section className={`${estilos.seccion} ${estilos.hero}`}>
-                        <h1>El ERP en la nube para tu pyme</h1>
+                        <h1>Crece con Olula</h1>
                         <p className={estilos.lead}>
-                            Almacén, TPV, contabilidad, CRM y un asistente con inteligencia artificial en un solo sitio,
-                            con un precio por empresa y sin instalar nada.
+                            El software de gestión que te acompaña desde donde está hoy tu empresa hasta donde la
+                            quieres llevar: empieza con lo justo y activa nuevas capacidades cuando las necesites,
+                            sin cambiar de programa ni migrar datos.
                         </p>
                         <div className={estilos.heroAcciones}>
                             <button type="button" className={estilos.botonPrimario} onClick={() => irA(ANCLA_REGISTRO)}>
@@ -136,6 +172,80 @@ export const Landing = () => {
                         </figure>
                     </section>
                 </div>
+
+                <section className={estilos.seccion} aria-labelledby="titulo-origen">
+                    <h2 id="titulo-origen">Casi 25 años de software a medida, destilados en Olula</h2>
+                    <div className={estilos.origen}>
+                        <p>
+                            En Yeboyebo llevamos casi 25 años creando software a medida para nuestros clientes. Hemos
+                            trabajado con empresas de sectores muy distintos y las hemos acompañado en sus procesos de
+                            crecimiento y expansión.
+                        </p>
+                        <p>
+                            Con toda esa experiencia hemos creado Olula: lo mejor de nuestros proyectos, generalizado y
+                            adaptado para encajar en un software de gestión completo.
+                        </p>
+                        <p>
+                            Olula está pensado para crecer con tu empresa. De tu tienda local a tu cadena internacional,
+                            de tu almacén a tus centros de distribución: trabajamos con clientes de todos los tamaños y
+                            de sectores muy diferentes.
+                        </p>
+                    </div>
+                </section>
+
+                <section className={`${estilos.seccion} ${estilos.camino}`} aria-labelledby="titulo-camino">
+                    <span className={estilos.antetitulo}>Tu camino con Olula</span>
+                    <h2 id="titulo-camino">Empieza con lo justo. Crece sin cambiar de programa.</h2>
+
+                    <ol className={estilos.pasos}>
+                        {PASOS.map(({ Icono, titulo, lema, texto }, i) => (
+                            <li key={titulo} className={estilos.paso}>
+                                <span className={estilos.pasoIcono} aria-hidden="true"><Icono size={26} stroke={1.6} /></span>
+                                <span className={estilos.pasoNumero}>Paso {i + 1}</span>
+                                <h3>{titulo}</h3>
+                                <p className={estilos.pasoLema}>{lema}</p>
+                                <p>{texto}</p>
+                            </li>
+                        ))}
+                    </ol>
+
+                    <div className={estilos.caminosPanel}>
+                        <div className={estilos.caminosCabecera}>
+                            <h3>Caminos de ejemplo</h3>
+                            <p>
+                                Ninguna empresa encaja exactamente en un único sector. Por eso{" "}
+                                <strong>todas las capacidades de Olula son compatibles entre sí</strong>: no hay
+                                divisiones por sector y puedes activar todas las que te sean útiles.
+                            </p>
+                        </div>
+                        <ul className={estilos.caminos}>
+                            {CAMINOS.map(({ sector, Icono, pasos }) => (
+                                <li key={sector} className={estilos.caminoSector}>
+                                    <span className={estilos.caminoTitulo}>
+                                        <Icono size={20} stroke={1.7} aria-hidden="true" />
+                                        {sector}
+                                    </span>
+                                    <ol aria-label={`Camino de ${sector}`}>
+                                        {pasos.map((paso) => <li key={paso}>{paso}</li>)}
+                                    </ol>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    <div className={estilos.taller}>
+                        <div>
+                            <h3>Un taller de software detrás</h3>
+                            <p>
+                                Para ofrecerte estos precios, Olula SaaS incluye un conjunto cerrado de capacidades y un
+                                soporte semiautomatizado por correo electrónico. En Yeboyebo seguimos siendo un taller de
+                                software a medida: cuando quieras, pasas a cliente a medida y trabajas con nuestro equipo
+                                de consultoría y desarrollo. El cambio es inmediato y no necesita ninguna migración.
+                            </p>
+                        </div>
+                        <a className={estilos.botonTaller} href={ENLACE_CONTACTO}>Habla con nosotros</a>
+                    </div>
+                </section>
 
                 <section className={estilos.seccion} aria-labelledby="titulo-ventajas">
                     <h2 id="titulo-ventajas">Lo que encuentras en Olula</h2>
@@ -283,7 +393,7 @@ export const Landing = () => {
                     <span>
                         Olula es el ERP en la nube de{" "}
                         <a href="https://yeboyebo.es" target="_blank" rel="noopener noreferrer">yeboyebo</a>,
-                        más de 15 años desarrollando software de gestión para empresas.
+                        casi 25 años creando software a medida para empresas.
                     </span>
                     <nav className={estilos.pieEnlaces} aria-label="Enlaces del pie">
                         <a href={ENLACE_CONTACTO}>Contacto</a>
