@@ -190,6 +190,10 @@ export const puedeRecibirse = (t: TareaCosido): boolean => t.estado === "pendien
 export const puedeAlbaranarse = (t: TareaCosido): boolean =>
     t.estado === "recibida" && !t.albaranado;
 
+/** Alguna fila seleccionada ya tiene albarán: no se puede generar. */
+export const seleccionConAlbaranadas = (seleccionadas: string[], tareas: TareaCosido[]): boolean =>
+    tareas.some((t) => t.albaranado && seleccionadas.includes(t.id));
+
 export const mensajeAlbaranesGenerados = (albaranes: AlbaranCosidoGenerado[]): string =>
     albaranes.length === 1
         ? `Generado el albarán ${albaranes[0].codigo}`

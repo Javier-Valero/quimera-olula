@@ -9,6 +9,7 @@ import {
     validarSeleccionAlbaran,
     totalUnidadesAlbaranes,
     puedeAlbaranarse,
+    seleccionConAlbaranadas,
     seGeneraAlbaran,
     faltaTarifa,
     importeAlbaranes,
@@ -67,6 +68,13 @@ describe("recepcion_cosido dominio", () => {
             "2026-11-16",
             "2026-11-22",
         ]);
+    });
+    test("una selección con alguna fila albaranada no genera albarán", () => {
+        const libre = { ...tarea, id: "a", estado: "recibida" as const };
+        const albaranada = { ...tarea, id: "b", estado: "recibida" as const, albaranado: true };
+        expect(seleccionConAlbaranadas(["a"], [libre, albaranada])).toBe(false);
+        expect(seleccionConAlbaranadas(["a", "b"], [libre, albaranada])).toBe(true);
+        expect(seleccionConAlbaranadas([], [libre, albaranada])).toBe(false);
     });
     test("derivados de fila", () => {
         expect(puedeRecibirse(tarea)).toBe(true);

@@ -77,8 +77,6 @@ type ListadoProps<T extends Entidad> = {
   onModoMultiseleccionChanged?: (modo: boolean) => void;
   seleccionadas?: string[];
   onMultiSeleccion?: (seleccionadas: string[]) => void;
-  /** En multiselección, si la entidad se puede marcar (por defecto, todas). */
-  esSeleccionable?: (entidad: T) => boolean;
   urlDescarga?: string;
   formatosDescarga?: FormatoDescarga[];
   /** Totales encima del listado, calculados en el servidor con el filtro activo. */
@@ -115,7 +113,6 @@ export const Listado = <T extends Entidad>({
   onModoMultiseleccionChanged,
   seleccionadas,
   onMultiSeleccion,
-  esSeleccionable,
   urlDescarga,
   formatosDescarga,
   widgets,
@@ -180,11 +177,6 @@ export const Listado = <T extends Entidad>({
   };
 
   const toggleSeleccion = (id: string) => {
-    const entidad = entidades.find((e) => e.id === id);
-    const yaMarcada = seleccionadasInternas.includes(id);
-    // Se puede desmarcar siempre; marcar, solo si la entidad es seleccionable.
-    if (!yaMarcada && entidad && esSeleccionable && !esSeleccionable(entidad))
-      return;
     const nuevas = seleccionadasInternas.includes(id)
       ? seleccionadasInternas.filter((s) => s !== id)
       : [...seleccionadasInternas, id];
@@ -310,7 +302,6 @@ export const Listado = <T extends Entidad>({
         onMultiSeleccionToggle={
           multiseleccionInterna ? toggleSeleccion : undefined
         }
-        esSeleccionable={esSeleccionable}
         onSetSeleccionadas={
           multiseleccionInterna
             ? (nuevas) => {

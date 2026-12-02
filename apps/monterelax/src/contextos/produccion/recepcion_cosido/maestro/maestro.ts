@@ -7,8 +7,8 @@ import { TareaCosido } from "../diseño.ts";
 import {
     mensajeAlbaranesGenerados,
     mensajeTareasTerminadas,
-    puedeAlbaranarse,
     seGeneraAlbaran,
+    seleccionConAlbaranadas,
     validarSeleccionAlbaran,
 } from "../dominio.ts";
 import {
@@ -32,9 +32,9 @@ const conTareas =
 
 export const Tareas = accionesListaActivaEntidades(conTareas);
 
-/** Quita de la selección las filas que ya no están en la lista o ya no se pueden albaranar. */
+/** Quita de la selección las filas que ya no están en la lista. */
 const depurarSeleccion = (ctx: ContextoMaestroRecepcionCosido): ContextoMaestroRecepcionCosido => {
-    const ids = new Set(ctx.tareas.lista.filter(puedeAlbaranarse).map((t) => t.id));
+    const ids = new Set(ctx.tareas.lista.map((t) => t.id));
     return { ...ctx, seleccionadas: ctx.seleccionadas.filter((id) => ids.has(id)) };
 };
 
@@ -66,6 +66,9 @@ export const recibirCosido: ProcesarMaestro = async (contexto, payload) => {
 
 /** Agrupa la selección en los albaranes que se generarían y abre el resumen. */
 export const prepararAlbaranes: ProcesarMaestro = async (contexto) => {
+    if (seleccionConAlbaranadas(contexto.seleccionadas, contexto.tareas.lista)) {
+        return { ...contexto, aviso: { variante: "error", texto: "Hay unidades seleccionadas ya albaranadas" } };
+    }
     const resultado = validarSeleccionAlbaran(contexto.seleccionadas, contexto.tareas.lista);
     if (!resultado.valido) {
         return { ...contexto, aviso: { variante: "error", texto: resultado.error } };

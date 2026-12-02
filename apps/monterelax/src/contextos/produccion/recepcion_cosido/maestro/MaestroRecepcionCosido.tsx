@@ -10,9 +10,9 @@ import { TareaCosido } from "../diseño.ts";
 import {
     ajustarCriteriaRecepcionCosido,
     criteriaRecepcionCosidoInicial,
-    puedeAlbaranarse,
     formatearFecha,
     puedeRecibirse,
+    seleccionConAlbaranadas,
 } from "../dominio.ts";
 import { ResumenAlbaranesCosido } from "../generar_albaran/ResumenAlbaranesCosido.tsx";
 import { contextoInicialRecepcionCosido } from "./diseño.ts";
@@ -101,10 +101,15 @@ export const MaestroRecepcionCosido = () => {
                 onModoMultiseleccionChanged={setMultiseleccion}
                 seleccionadas={ctx.seleccionadas}
                 onMultiSeleccion={(ids) => emitir("seleccionadas_cambiadas", ids)}
-                esSeleccionable={puedeAlbaranarse}
                 renderAcciones={() => (
                     <div className="maestro-botones">
-                        <QBoton onClick={() => emitir("generacion_albaran_solicitada")}>
+                        <QBoton
+                            onClick={() => emitir("generacion_albaran_solicitada")}
+                            deshabilitado={seleccionConAlbaranadas(
+                                ctx.seleccionadas,
+                                ctx.tareas.lista
+                            )}
+                        >
                             Generar albarán
                             {ctx.seleccionadas.length > 0 && ` (${ctx.seleccionadas.length})`}
                         </QBoton>
