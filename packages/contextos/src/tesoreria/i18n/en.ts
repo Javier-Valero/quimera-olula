@@ -108,6 +108,8 @@ export const en: Traduccion<typeof es> = {
         conectarBanco: "Connect bank",
         errorDelBanco: "Bank error",
         textoCodigoCode: "{{texto}} (code {{code}})",
+        unRecibo: "{{n}} receipt",
+        nRecibos: "{{n}} receipts",
     },
     conciliacion: {
         tipoCodigoValorDeImporteResto: "{{tipo}}: {{codigo}} · {{valor}} of {{importe}} · remainder {{valor2}}",

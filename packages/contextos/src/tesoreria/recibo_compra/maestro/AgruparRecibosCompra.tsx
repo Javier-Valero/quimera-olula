@@ -5,6 +5,7 @@ import { useForm } from "@olula/lib/useForm.ts";
 import { useCallback } from "react";
 import { ReciboCompra } from "../diseño.ts";
 import { useTTesoreria } from "../../i18n/index.ts";
+import { cuantosRecibos } from "../../comun/recibo.ts";
 
 const divisaDe = (recibos: ReciboCompra[]): string => recibos[0]?.divisaId || "EUR";
 
@@ -38,9 +39,7 @@ export const AgruparRecibosCompra = ({
   const [agrupar, cancelar] = useForm(agrupar_, cancelar_);
 
   const total = recibos.reduce((suma, recibo) => suma + recibo.importe, 0);
-  const cuantos = `${recibos.length} ${
-    recibos.length === 1 ? "recibo" : "recibos"
-  }`;
+  const cuantos = cuantosRecibos(recibos.length);
 
   const cabecera = t("recibo_compra.seCrearaUnReciboDeGrupo", {
     total: formatearMoneda(total, divisaDe(recibos)),

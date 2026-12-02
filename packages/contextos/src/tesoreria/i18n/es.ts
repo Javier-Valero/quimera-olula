@@ -109,6 +109,8 @@ export const es = {
         conectarBanco: "Conectar banco",
         errorDelBanco: "Error del banco",
         textoCodigoCode: "{{texto}} (código {{code}})",
+        unRecibo: "{{n}} recibo",
+        nRecibos: "{{n}} recibos",
     },
     conciliacion: {
         tipoCodigoValorDeImporteResto: "{{tipo}}: {{codigo}} · {{valor}} de {{importe}} · resto {{valor2}}",
