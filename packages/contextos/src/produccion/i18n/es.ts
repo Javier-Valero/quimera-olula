@@ -13,6 +13,11 @@ export const es = {
         crear: "Crear",
         borrar: "Borrar",
         seguroBorrar: "¿Está seguro de que desea borrarlo?",
+        codigo: "Código",
+        descripcion: "Descripción",
+        general: "General",
+        elCodigo: "El código",
+        laDescripcion: "La descripción",
     },
     orden: {
         errCrear: "Error al crear la orden de producción",
@@ -320,5 +325,15 @@ export const es = {
         borrar: "Borrar",
         borrarTramo: "Borrar tramo",
         textoBorrarTramo: "Se borra el tramo de {{cantidad}} ({{trabajador}}) con sus consumos y su producción.",
+    },
+    seccion: {
+        titulo: "Secciones",
+        nuevo: "Nueva sección",
+        borrar: "Borrar sección",
+        confirmarBorrar: "¿Está seguro de que desea borrar la sección \"{{id}}\"?",
+        selector: "Sección",
+        errCrear: "Error al crear la sección",
+        errGuardar: "Error al guardar la sección",
+        errBorrar: "Error al borrar la sección",
     },
 } as const;

@@ -12,6 +12,11 @@ export const en: Traduccion<typeof es> = {
         crear: "Create",
         borrar: "Delete",
         seguroBorrar: "Are you sure you want to delete it?",
+        codigo: "Code",
+        descripcion: "Description",
+        general: "General",
+        elCodigo: "The code",
+        laDescripcion: "The description",
     },
     orden: {
         errCrear: "Error creating the production order",
@@ -319,5 +324,15 @@ export const en: Traduccion<typeof es> = {
         borrar: "Delete",
         borrarTramo: "Delete segment",
         textoBorrarTramo: "The segment of {{cantidad}} ({{trabajador}}) is deleted with its consumptions and its production.",
+    },
+    seccion: {
+        titulo: "Sections",
+        nuevo: "New section",
+        borrar: "Delete section",
+        confirmarBorrar: "Are you sure you want to delete section \"{{id}}\"?",
+        selector: "Section",
+        errCrear: "Error creating the section",
+        errGuardar: "Error saving the section",
+        errBorrar: "Error deleting the section",
     },
 };
