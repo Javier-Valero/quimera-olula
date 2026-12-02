@@ -20,8 +20,9 @@ const clave = (a: AlbaranCosidoPrevisto) => `${a.cosedorId}|${a.proveedorId ?? "
 
 /**
  * Resumen de los albaranes de cosido que saldrían de la selección, uno por
- * cosedor y proveedor. Los cosedores sin proveedor y los albaranes con
- * alguna unidad sin tarifa de cosido se informan pero no se generan. Todavía no genera nada: aceptar y cancelar cierran.
+ * cosedor y proveedor. Los cosedores sin proveedor y los albaranes con alguna
+ * unidad sin tarifa de cosido se informan pero no se generan. «Generar» crea
+ * el resto; si no queda ninguno, solo se puede cerrar.
  */
 export const ResumenAlbaranesCosido = ({
     albaranes,
@@ -41,7 +42,15 @@ export const ResumenAlbaranesCosido = ({
             abierto={true}
             titulo="Generar albaranes de cosido"
             onCerrar={() => publicar("generacion_albaran_cancelada")}
-            onAceptar={() => publicar("generacion_albaran_confirmada")}
+            onAceptar={() =>
+                publicar(
+                    generables.length > 0
+                        ? "generacion_albaran_confirmada"
+                        : "generacion_albaran_cancelada"
+                )
+            }
+            labelAceptar={generables.length > 0 ? "Generar" : "Cerrar"}
+            mostrarCancelar={generables.length > 0}
         >
             <div className="ResumenAlbaranesCosido">
                 <p>

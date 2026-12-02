@@ -12,6 +12,7 @@ import {
     seGeneraAlbaran,
     faltaTarifa,
     importeAlbaranes,
+    mensajeAlbaranesGenerados,
     ajustarCriteriaRecepcionCosido,
     criteriaRecepcionCosidoInicial,
 } from "./dominio.ts";
@@ -70,8 +71,9 @@ describe("recepcion_cosido dominio", () => {
     test("derivados de fila", () => {
         expect(puedeRecibirse(tarea)).toBe(true);
         expect(puedeRecibirse({ ...tarea, estado: "recibida" })).toBe(false);
-        expect(puedeAlbaranarse(tarea)).toBe(true);
-        expect(puedeAlbaranarse({ ...tarea, albaranado: true })).toBe(false);
+        expect(puedeAlbaranarse(tarea)).toBe(false);
+        expect(puedeAlbaranarse({ ...tarea, estado: "recibida" })).toBe(true);
+        expect(puedeAlbaranarse({ ...tarea, estado: "recibida", albaranado: true })).toBe(false);
     });
 
     describe("ajustarCriteriaRecepcionCosido", () => {
@@ -92,6 +94,18 @@ describe("recepcion_cosido dominio", () => {
                 ["albaranado", "=", "true"],
                 ["estado", "=", "recibida"],
             ]);
+        });
+        test("albaranadas con o sin histórico fuerzan estado recibida", () => {
+            for (const clausula of [
+                ["situacion_albaran", "!", "sin_albaran"],
+                ["situacion_albaran", "=", "con_albaran"],
+            ] as [string, string, string][]) {
+                expect(
+                    ajustarCriteriaRecepcionCosido(con([["estado", "=", "pendiente"], clausula])).filtro
+                ).toEqual([clausula, ["estado", "=", "recibida"]]);
+            }
+            const sinAlbaran = con([["estado", "=", "pendiente"], ["situacion_albaran", "=", "sin_albaran"]]);
+            expect(ajustarCriteriaRecepcionCosido(sinAlbaran)).toBe(sinAlbaran);
         });
         test("albaranado = no o sin albaranado no toca el estado", () => {
             const noAlbaranado = con([["estado", "=", "pendiente"], ["albaranado", "=", "false"]]);
@@ -189,6 +203,17 @@ describe("recepcion_cosido dominio", () => {
         test("importe total de los albaranes", () => {
             const r = validarSeleccionAlbaran(["UP2-C2", "UP1-C2", "UP3-C1"], tareas);
             expect(r.valido && importeAlbaranes(r.albaranes)).toBe(20);
+        });
+        test("las pendientes de recibir no entran", () => {
+            const conPendiente = [...tareas, { ...recibida("UP8", "C2", "Luis", "P1", "Taller"), estado: "pendiente" as const }];
+            expect(validarSeleccionAlbaran(["UP8-C2"], conPendiente).valido).toBe(false);
+        });
+        test("mensaje de albaranes generados", () => {
+            const generado = { id: "1", codigo: "AC1", proveedorId: "P1", cosedorId: "C1", unidades: ["U1"] };
+            expect(mensajeAlbaranesGenerados([generado])).toBe("Generado el albarán AC1");
+            expect(mensajeAlbaranesGenerados([generado, { ...generado, codigo: "AC2" }])).toBe(
+                "Generados 2 albaranes: AC1, AC2"
+            );
         });
         test("solo entran las filas seleccionadas", () => {
             const r = validarSeleccionAlbaran(["UP3-C1"], tareas);

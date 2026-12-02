@@ -17,9 +17,31 @@ const opcionesEstado: OpcionFiltro[] = [
 
 const opcionesAlbaranado: OpcionFiltro[] = [
     { valor: "", descripcion: "Todos" },
-    { valor: "true", descripcion: "Sí" },
-    { valor: "false", descripcion: "No" },
+    { valor: "si", descripcion: "Sí" },
+    { valor: "con_albaran", descripcion: "Sí, sin histórico" },
+    { valor: "no", descripcion: "No" },
 ];
+
+/**
+ * El filtro de albaranado va contra `situacion_albaran` del servidor
+ * (sin_albaran, historico o con_albaran), que distingue los albaranes reales
+ * de las unidades marcadas como histórico. "!" es «distinto» en la API.
+ */
+const clausulasAlbaranado: Record<string, ClausulaFiltro> = {
+    si: ["situacion_albaran", "!", "sin_albaran"],
+    con_albaran: ["situacion_albaran", "=", "con_albaran"],
+    no: ["situacion_albaran", "=", "sin_albaran"],
+};
+
+/** Inversa de `clausulasAlbaranado`: la opción del selector para el filtro aplicado. */
+const albaranadoDesdeFiltro = (filtro: ClausulaFiltro[]): string => {
+    const clausula = filtro.find(([campo]) => campo === "situacion_albaran");
+    if (!clausula) return "";
+    const opcion = Object.entries(clausulasAlbaranado).find(
+        ([, [, operador, valor]]) => operador === clausula[1] && valor === clausula[2]
+    );
+    return opcion?.[0] ?? "";
+};
 
 const describirOpcion = (opciones: OpcionFiltro[]) => (valor: unknown) =>
     opciones.find((o) => o.valor === String(valor))?.descripcion ?? String(valor);
@@ -81,8 +103,10 @@ export const metaFiltroRecepcionCosido: MetaFiltro = {
     },
     albaranado: {
         id: "albaranado",
+        campo: "situacion_albaran",
         label: "Albaranado",
-        filtro: (v) => (v ? ["albaranado", "=", v as string] : null),
+        filtro: (v) => clausulasAlbaranado[v as string] ?? null,
+        fromFiltro: albaranadoDesdeFiltro,
         describir: describirOpcion(opcionesAlbaranado),
         render: (valor, onChange) => (
             <QSelect

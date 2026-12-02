@@ -51,6 +51,15 @@ export interface ModeloSinTarifa {
     unidades: string[];
 }
 
+/** Albarán de cosido ya creado en el servidor. */
+export interface AlbaranCosidoGenerado {
+    id: string;
+    codigo: string;
+    proveedorId: string;
+    cosedorId: string;
+    unidades: string[];
+}
+
 export interface Cosedor {
     id: string;
     nombre: string;
@@ -61,3 +70,6 @@ export type GetTareasCosido = (
 ) => Promise<{ datos: TareaCosido[]; total: number }>;
 export type GetCosedores = (texto: string, id?: string) => Promise<Cosedor[]>;
 export type PatchRecibirCosido = (id: string) => Promise<void>;
+export type PostGenerarAlbaranesCosido = (
+    albaranes: AlbaranCosidoPrevisto[]
+) => Promise<AlbaranCosidoGenerado[]>;

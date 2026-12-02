@@ -18,8 +18,7 @@ export const getMaquina: () => Maquina<
         generacion_albaran_solicitada: maestro.prepararAlbaranes,
     },
     CONFIRMANDO_ALBARANES: {
-        // De momento aceptar no genera nada: las dos opciones vuelven a la lista.
-        generacion_albaran_confirmada: maestro.cerrarResumenAlbaranes,
+        generacion_albaran_confirmada: [maestro.generarAlbaranes, maestro.recargarTareas],
         generacion_albaran_cancelada: maestro.cerrarResumenAlbaranes,
     },
 });

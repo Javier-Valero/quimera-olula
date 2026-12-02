@@ -5,11 +5,17 @@ import {
 } from "@olula/lib/ListaActivaEntidades.js";
 import { TareaCosido } from "../diseño.ts";
 import {
+    mensajeAlbaranesGenerados,
     mensajeTareasTerminadas,
     puedeAlbaranarse,
+    seGeneraAlbaran,
     validarSeleccionAlbaran,
 } from "../dominio.ts";
-import { getTareasCosido, patchRecibirCosido } from "../infraestructura.ts";
+import {
+    getTareasCosido,
+    patchRecibirCosido,
+    postGenerarAlbaranesCosido,
+} from "../infraestructura.ts";
 import {
     ContextoMaestroRecepcionCosido,
     EstadoMaestroRecepcionCosido,
@@ -26,7 +32,7 @@ const conTareas =
 
 export const Tareas = accionesListaActivaEntidades(conTareas);
 
-/** Quita de la selección las filas que ya no están en la lista o ya están albaranadas. */
+/** Quita de la selección las filas que ya no están en la lista o ya no se pueden albaranar. */
 const depurarSeleccion = (ctx: ContextoMaestroRecepcionCosido): ContextoMaestroRecepcionCosido => {
     const ids = new Set(ctx.tareas.lista.filter(puedeAlbaranarse).map((t) => t.id));
     return { ...ctx, seleccionadas: ctx.seleccionadas.filter((id) => ids.has(id)) };
@@ -72,7 +78,27 @@ export const prepararAlbaranes: ProcesarMaestro = async (contexto) => {
     };
 };
 
-/** Todavía no se genera nada: aceptar y cancelar solo cierran el resumen. */
+/**
+ * Genera en el servidor los albaranes del resumen que tienen proveedor y tarifa,
+ * cierra el resumen y vacía la selección. Si el servidor rechaza la petición, el
+ * error salta antes de cambiar el contexto y el resumen sigue abierto.
+ */
+export const generarAlbaranes: ProcesarMaestro = async (contexto) => {
+    const generables = contexto.albaranesPrevistos.filter(seGeneraAlbaran);
+    const generados = generables.length > 0 ? await postGenerarAlbaranesCosido(generables) : [];
+    return {
+        ...contexto,
+        estado: "INICIAL",
+        albaranesPrevistos: [],
+        seleccionadas: [],
+        aviso:
+            generados.length > 0
+                ? { variante: "info", texto: mensajeAlbaranesGenerados(generados) }
+                : null,
+    };
+};
+
+/** Cancelar: cierra el resumen sin generar nada. */
 export const cerrarResumenAlbaranes: ProcesarMaestro = async (contexto) => ({
     ...contexto,
     estado: "INICIAL",

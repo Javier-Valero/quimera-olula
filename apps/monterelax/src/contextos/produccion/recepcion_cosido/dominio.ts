@@ -1,5 +1,10 @@
 import { ClausulaFiltro, Criteria } from "@olula/lib/diseño.ts";
-import { AlbaranCosidoPrevisto, ModeloSinTarifa, TareaCosido } from "./diseño.ts";
+import {
+    AlbaranCosidoGenerado,
+    AlbaranCosidoPrevisto,
+    ModeloSinTarifa,
+    TareaCosido,
+} from "./diseño.ts";
 
 /** Filas por página (el listado pide más al hacer scroll). */
 export const LIMITE_TAREAS_COSIDO = 100;
@@ -19,15 +24,20 @@ const esClausula = (f: unknown): f is ClausulaFiltro =>
     Array.isArray(f) && typeof f[0] === "string";
 
 /**
- * Una unidad albaranada ya está recibida: si se filtra por albaranado = sí,
- * el estado se fuerza a "recibida" (sustituye al que hubiera, incluido "Todas").
+ * Una unidad albaranada ya está recibida: si se filtra por albaranadas (con o
+ * sin histórico), el estado se fuerza a "recibida" (sustituye al que hubiera,
+ * incluido "Todas").
  */
 export const ajustarCriteriaRecepcionCosido = (criteria: Criteria): Criteria => {
     const { filtro } = criteria;
     if (!Array.isArray(filtro) || !filtro.every(esClausula)) return criteria;
     const clausulas = filtro as ClausulaFiltro[];
     const albaranado = clausulas.some(
-        ([campo, , valor]) => campo === "albaranado" && String(valor) === "true"
+        ([campo, operador, valor]) =>
+            (campo === "albaranado" && String(valor) === "true") ||
+            (campo === "situacion_albaran" &&
+                ((operador === "!" && valor === "sin_albaran") ||
+                    (operador === "=" && valor !== "sin_albaran")))
     );
     if (!albaranado) return criteria;
     return {
@@ -176,8 +186,14 @@ export const rangoAtajoFecha = (atajo: string, hoy: Date = new Date()): [string,
 
 export const puedeRecibirse = (t: TareaCosido): boolean => t.estado === "pendiente";
 
-/** Una fila ya albaranada no se puede volver a seleccionar para albarán. */
-export const puedeAlbaranarse = (t: TareaCosido): boolean => !t.albaranado;
+/** Solo se albarana el cosido ya recibido y que no tenga albarán. */
+export const puedeAlbaranarse = (t: TareaCosido): boolean =>
+    t.estado === "recibida" && !t.albaranado;
+
+export const mensajeAlbaranesGenerados = (albaranes: AlbaranCosidoGenerado[]): string =>
+    albaranes.length === 1
+        ? `Generado el albarán ${albaranes[0].codigo}`
+        : `Generados ${albaranes.length} albaranes: ${albaranes.map((a) => a.codigo).join(", ")}`;
 
 export const mensajeTareasTerminadas = (id: string): string =>
     `Tareas de unidad ${id} terminadas correctamente`;
