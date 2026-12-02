@@ -120,4 +120,15 @@ export const es = {
         textoTerminar: "Se inician y terminan todas las tareas pendientes de la orden {{orden}}, se consumen los componentes y entra el producto en el almacén.",
         trabajadorOpcional: "Trabajador (opcional)",
     },
+    movimiento: {
+        hecho: "Hecho",
+        pendiente: "Pendiente",
+        entrada: "Entrada",
+        consumo: "Consumo",
+        alTerminarProceso: "Al terminar el proceso",
+        enTareaFinal: "En la tarea final",
+        enTarea: "En {{tarea}}",
+        enTareaDesc: "En {{tarea}} ({{descripcion}})",
+        errLeer: "Error al leer los movimientos de la orden",
+    },
 } as const;

@@ -119,4 +119,15 @@ export const en: Traduccion<typeof es> = {
         textoTerminar: "All pending tasks of order {{orden}} are started and finished, the components are consumed and the product enters the warehouse.",
         trabajadorOpcional: "Worker (optional)",
     },
+    movimiento: {
+        hecho: "Done",
+        pendiente: "Pending",
+        entrada: "Receipt",
+        consumo: "Consumption",
+        alTerminarProceso: "When the process finishes",
+        enTareaFinal: "In the final task",
+        enTarea: "In {{tarea}}",
+        enTareaDesc: "In {{tarea}} ({{descripcion}})",
+        errLeer: "Error reading the order's movements",
+    },
 };
