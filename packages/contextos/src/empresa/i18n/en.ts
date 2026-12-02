@@ -39,4 +39,16 @@ export const en: Traduccion<typeof es> = {
         errorAlActualizarEmpresa: "Error updating company",
         errorAlEliminarEmpresa: "Error deleting company",
     },
+    config: {
+        configuracionDeEmpresa: "Company settings",
+        datosGeneralesDeFacturacion: "General invoicing data of the company.",
+        impuestos: "Taxes",
+        gIvaNegocio: "Business VAT group",
+        noHayDatosQueConfigurar: "There is no company data to configure in this installation.",
+        valoresPorDefecto: "Default values",
+        ivaPorDefecto: "Default VAT",
+        utilizarIvaPorDefecto: "Use default VAT",
+        ayudaIvaPorDefecto: "New items created without a tax take the default VAT. With «Use default VAT», new lines of sales and purchase quotes, orders, delivery notes and invoices start with this tax; when an item is chosen, the line takes the item's tax.",
+        errorAlGuardarLaConfiguracion: "Error saving the company settings",
+    },
 };

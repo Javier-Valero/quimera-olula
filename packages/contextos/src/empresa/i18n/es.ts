@@ -40,4 +40,16 @@ export const es = {
         errorAlActualizarEmpresa: "Error al actualizar empresa",
         errorAlEliminarEmpresa: "Error al eliminar empresa",
     },
+    config: {
+        configuracionDeEmpresa: "Configuración de empresa",
+        datosGeneralesDeFacturacion: "Datos generales de facturación de la empresa.",
+        impuestos: "Impuestos",
+        gIvaNegocio: "G.IVA Negocio",
+        noHayDatosQueConfigurar: "No hay datos de empresa que configurar en esta instalación.",
+        valoresPorDefecto: "Valores por defecto",
+        ivaPorDefecto: "I.V.A. por defecto",
+        utilizarIvaPorDefecto: "Utilizar I.V.A. por defecto",
+        ayudaIvaPorDefecto: "Los artículos nuevos que se den de alta sin impuesto toman el I.V.A. por defecto. Con «Utilizar I.V.A. por defecto», las líneas nuevas de presupuestos, pedidos, albaranes y facturas de venta y de compra nacen con este impuesto; al elegir un artículo, la línea toma el impuesto del artículo.",
+        errorAlGuardarLaConfiguracion: "Error al guardar la configuración de empresa",
+    },
 } as const;
