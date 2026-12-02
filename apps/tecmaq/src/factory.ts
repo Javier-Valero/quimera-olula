@@ -1,6 +1,5 @@
 import { FactoryAlmacenOlula } from '#/almacen/factory.ts';
 import { FactoryAuthOlula } from '#/auth/factory.ts';
-import { FactoryComprasOlula } from '#/compras/factory.ts';
 import { FactoryComunOlula } from '#/comun/factory.ts';
 import { FactoryContabilidadOlula } from '#/contabilidad/factory.ts';
 import { SelectorEmpresaActual } from '#/empresa/empresa/componentes/SelectorEmpresaActual.tsx';
@@ -9,6 +8,7 @@ import { FactoryFiscalOlula } from '#/fiscal/factory.ts';
 import { FactoryTesoreriaOlula } from '#/tesoreria/factory.ts';
 import { FactoryVentasOlula } from '#/ventas/factory.ts';
 import { FactoryComponentesOlula } from '@olula/componentes/factory.ts';
+import { FactoryComprasTecmaq } from './contextos/compras/factory.ts';
 
 // Componentes de olula con el selector de empresa en la cabecera (sin asistente IA).
 class FactoryComponentesTecmaq extends FactoryComponentesOlula {
@@ -36,7 +36,7 @@ export class FactoryTecmaq {
     Componentes = FactoryComponentesTecmaq;
     Ventas = FactoryVentasOlula;
     Almacen = FactoryAlmacenOlula;
-    Compras = FactoryComprasOlula;
+    Compras = FactoryComprasTecmaq;
     Contabilidad = FactoryContabilidadOlula;
     Fiscal = FactoryFiscalOlula;
     Tesoreria = FactoryTesoreriaOlula;
