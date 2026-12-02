@@ -346,4 +346,15 @@ export const en: Traduccion<typeof es> = {
         errGuardar: "Error saving the cost centre",
         errBorrar: "Error deleting the cost centre",
     },
+    tipo_centro_coste: {
+        titulo: "Cost centre types",
+        nuevo: "New cost centre type",
+        borrar: "Delete cost centre type",
+        confirmarBorrar: "Are you sure you want to delete cost centre type \"{{id}}\"?",
+        selector: "Centre type",
+        tiempos: "Times",
+        errCrear: "Error creating the cost centre type",
+        errGuardar: "Error saving the cost centre type",
+        errBorrar: "Error deleting the cost centre type",
+    },
 };
