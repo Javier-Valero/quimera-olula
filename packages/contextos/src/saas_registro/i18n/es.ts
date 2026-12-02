@@ -32,4 +32,15 @@ export const es = {
         alMenosCaracteres: "Al menos {{n}} caracteres",
         contrasenasNoCoinciden: "Las contraseñas no coinciden",
     },
+    verificar: {
+        provisionando: "Estamos creando tu empresa. Tarda unos segundos…",
+        activo: "¡Tu empresa está lista! Ya puedes iniciar sesión con tu email y tu contraseña.",
+        error: "No hemos podido crear tu empresa. Nuestro equipo ya está avisado y te contactará.",
+        enlaceNoValido: "El enlace no es válido",
+        estado: "Estado: {{estado}}",
+        comprobando: "Comprobando el enlace…",
+        activarCuenta: "Activar cuenta",
+        iniciarSesion: "Iniciar sesión",
+        volverAlRegistro: "Volver al registro",
+    },
 } as const;

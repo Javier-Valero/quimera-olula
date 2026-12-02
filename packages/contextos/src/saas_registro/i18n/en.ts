@@ -31,4 +31,15 @@ export const en: Traduccion<typeof es> = {
         alMenosCaracteres: "At least {{n}} characters",
         contrasenasNoCoinciden: "The passwords do not match",
     },
+    verificar: {
+        provisionando: "We are creating your company. It takes a few seconds…",
+        activo: "Your company is ready! You can now log in with your email and password.",
+        error: "We could not create your company. Our team has been notified and will contact you.",
+        enlaceNoValido: "The link is not valid",
+        estado: "Status: {{estado}}",
+        comprobando: "Checking the link…",
+        activarCuenta: "Activate account",
+        iniciarSesion: "Log in",
+        volverAlRegistro: "Back to sign-up",
+    },
 };
