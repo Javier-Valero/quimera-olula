@@ -1,0 +1,45 @@
+/**
+ * Textos del contexto Predicciones (namespace `predicciones`). Referencia: español.
+ * Una rama por módulo; las plantillas llevan `{{dato}}`.
+ */
+export const es = {
+    dashboard: {
+        prediccionesDeVentas: "Predicciones de Ventas",
+        evolucionMensual: "Evolución de facturación mensual",
+        evolucionSemanal: "Evolución de facturación semanal",
+        mensual: "Mensual",
+        semanal: "Semanal",
+        cargandoDatos: "Cargando datos...",
+        prediccionSemanalPorSubfamilia: "Predicción semanal por subfamilia",
+        prediccionPorReferencia: "Predicción de ventas por referencia",
+        referencia: "Referencia",
+        subfamilia: "Subfamilia",
+        familia: "Familia",
+        pvp: "PVP",
+        mes: "Mes",
+        prediccion: "Predicción",
+        real: "Real",
+        realAño: "Real {{año}}",
+        prediccionAño: "Predicción {{año}}",
+        previsionSemanal: "Previsión semanal",
+        previsionMensual: "Previsión mensual",
+        previsionCierre: "Previsión cierre {{año}}",
+        vsSemanaAnterior: "{{diferencia}}% vs semana anterior",
+        vsMesAnterior: "{{diferencia}}% vs mes anterior",
+        vsAño: "{{diferencia}}% vs {{año}}",
+        meses: {
+            ene: "Ene",
+            feb: "Feb",
+            mar: "Mar",
+            abr: "Abr",
+            may: "May",
+            jun: "Jun",
+            jul: "Jul",
+            ago: "Ago",
+            sep: "Sep",
+            oct: "Oct",
+            nov: "Nov",
+            dic: "Dic",
+        },
+    },
+} as const;
