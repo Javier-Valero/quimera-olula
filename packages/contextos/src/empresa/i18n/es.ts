@@ -1,0 +1,43 @@
+/**
+ * Textos del contexto Empresa (namespace `empresa`). Referencia: español.
+ * Una rama por módulo; las plantillas llevan `{{dato}}`.
+ */
+export const es = {
+    empresa: {
+        empresas: "Empresas",
+        nuevaEmpresa: "Nueva empresa",
+        nombre: "Nombre",
+        cifNif: "CIF/NIF",
+        cifNifEspaciado: "CIF / NIF",
+        administrador: "Administrador",
+        ciudad: "Ciudad",
+        crearEmpresa: "Crear empresa",
+        ejercicio: "Ejercicio",
+        crear: "Crear",
+        borrarEmpresa: "Borrar empresa",
+        estaSeguroDeQueDeseaBorrar: "¿Está seguro de que desea borrar la empresa {{nombre}}?",
+        borrar: "Borrar",
+        general: "General",
+        valoresPorDefecto: "Valores por defecto",
+        telefono: "Teléfono",
+        email: "Email",
+        web: "Web",
+        direccion: "Dirección",
+        direccionSinDefinir: "Dirección sin definir",
+        editar: "Editar",
+        serieFacturacion: "Serie facturación",
+        tipoDeVia: "Tipo de vía",
+        nombreDeVia: "Nombre de vía",
+        numero: "Número",
+        otros: "Otros",
+        codPostal: "Cód. postal",
+        provincia: "Provincia",
+        pais: "País",
+        apartado: "Apartado",
+        guardar: "Guardar",
+        empresaActiva: "Empresa activa",
+        errorAlCrearEmpresa: "Error al crear empresa",
+        errorAlActualizarEmpresa: "Error al actualizar empresa",
+        errorAlEliminarEmpresa: "Error al eliminar empresa",
+    },
+} as const;
