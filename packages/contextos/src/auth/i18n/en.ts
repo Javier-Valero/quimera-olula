@@ -40,4 +40,18 @@ export const en: Traduccion<typeof es> = {
         passkeys: "Passkeys",
         registraUnaPasskey: "Register a passkey to sign in without a password.",
     },
+    grupos: {
+        grupos: "Groups",
+        nuevoGrupo: "New Group",
+        nombre: "Name",
+        grupo: "Group",
+        identificador: "Identifier",
+        guardar: "Save",
+        cancelar: "Cancel",
+        reglas: "Rules",
+        reglasDelGrupo: "Rules {{grupo}}",
+        noHayReglasEnEstaCategoria: "There are no rules in this category",
+        errorAlGuardarGrupo: "Error saving group",
+        errorAlGuardarPermiso: "Error saving permission",
+    },
 };

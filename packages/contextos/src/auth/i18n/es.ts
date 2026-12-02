@@ -38,4 +38,18 @@ export const es = {
         passkeys: "Passkeys",
         registraUnaPasskey: "Registra una passkey para iniciar sesión sin contraseña.",
     },
+    grupos: {
+        grupos: "Grupos",
+        nuevoGrupo: "Nuevo Grupo",
+        nombre: "Nombre",
+        grupo: "Grupo",
+        identificador: "Identificador",
+        guardar: "Guardar",
+        cancelar: "Cancelar",
+        reglas: "Reglas",
+        reglasDelGrupo: "Reglas {{grupo}}",
+        noHayReglasEnEstaCategoria: "No hay reglas en esta categoría",
+        errorAlGuardarGrupo: "Error al guardar grupo",
+        errorAlGuardarPermiso: "Error al guardar permiso",
+    },
 } as const;
