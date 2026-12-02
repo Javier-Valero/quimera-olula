@@ -1,0 +1,29 @@
+import type { Traduccion } from "@olula/lib/i18n/i18n.ts";
+import type { es } from "./es.ts";
+
+export const en: Traduccion<typeof es> = {
+    cliente: {
+        clientesTenant: "Tenant customers",
+        nuevoCliente: "New customer",
+        id: "ID",
+        nombre: "Name",
+        activo: "Active",
+        si: "Yes",
+        no: "No",
+        cliente: "Customer",
+        general: "General",
+        borrar: "Delete",
+        crear: "Create",
+        crearClienteTenant: "Create tenant customer",
+        borrarClienteTenant: "Delete tenant customer",
+        confirmarBorrado: "Are you sure you want to delete the customer \"{{nombre}}\"?",
+        cadenaConexionJson: "Connection string (plain JSON)",
+        cadenaConexionCifrada: "Connection string (encrypted, read-only)",
+        verFormatoCadena: "See the connection string format",
+        copiado: "Copied",
+        copiar: "Copy",
+        errorAlCrear: "Error creating tenant customer",
+        errorAlActualizar: "Error updating tenant customer",
+        errorAlEliminar: "Error deleting tenant customer",
+    },
+};
