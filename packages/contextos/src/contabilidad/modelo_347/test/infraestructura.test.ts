@@ -5,6 +5,8 @@ import {
     modelo347DesdeApi,
     nuevoModelo347AApi,
     registroModelo347DesdeApi,
+    urlHojaModelo347,
+    urlReportModelo347,
 } from "../infraestructura.ts";
 import { nuevoModelo347Inicial } from "../dominio.ts";
 
@@ -52,5 +54,10 @@ describe("modelo 347 infraestructura", () => {
             ejercicio_id: "2025", empresa_id: "3", nif: "B00000000", nombre: "EMPRESA", telefono: "",
             contacto: "", justificante: "", origen: "Facturación", serie_id: null,
         });
+    });
+
+    test("urls del PDF y del Excel", () => {
+        expect(urlReportModelo347("7")).toMatch(/\/contabilidad\/modelo_347\/7\/report$/);
+        expect(urlHojaModelo347("7")).toMatch(/\/contabilidad\/modelo_347\/7\/hoja\?formato=xlsx$/);
     });
 });

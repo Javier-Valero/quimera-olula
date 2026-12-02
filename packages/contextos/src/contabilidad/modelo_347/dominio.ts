@@ -157,5 +157,9 @@ export const textoResultadoEmails = (r: ResultadoEmailsModelo347): string =>
 export const textoResultadoEnvio = (r: ResultadoEnvioModelo347): string =>
     [tContabilidad("modelo_347.resultadoEnvio", { enviados: r.enviados }), ...r.errores].join("\n");
 
+/** Nombre del PDF o del Excel de la declaración. */
+export const nombreInformeModelo347 = (modelo: Modelo347, extension: "pdf" | "xlsx"): string =>
+    `modelo_347_${modelo.anio}.${extension}`;
+
 export const nombreFicheroModelo347 = (modelo: Modelo347): string =>
     `347_${modelo.anio}_${modelo.nif}.txt`;

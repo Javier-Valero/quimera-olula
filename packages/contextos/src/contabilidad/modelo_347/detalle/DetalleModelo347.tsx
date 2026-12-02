@@ -14,10 +14,11 @@ import { Modelo347, ResultadoCalculoModelo347 } from "../diseño.ts";
 import {
     etiquetaModelo347,
     nombreFicheroModelo347,
+    nombreInformeModelo347,
     REGLA_MODELO_347,
     textoResultadoCalculo,
 } from "../dominio.ts";
-import { getFicheroModelo347 } from "../infraestructura.ts";
+import { getFicheroModelo347, getHojaModelo347, getReportModelo347 } from "../infraestructura.ts";
 import { CalcularModelo347 } from "./CalcularModelo347.tsx";
 import { contextoDetalleModelo347Inicial, guardarModelo347, metaModelo347 } from "./detalle.ts";
 import "./DetalleModelo347.css";
@@ -66,6 +67,12 @@ export const DetalleModelo347 = ({
         await descargarDocumento(blob, nombreFicheroModelo347(modelo));
     }, [intentar, modelo]);
 
+    const imprimir = useCallback(async (formato: "pdf" | "xlsx") => {
+        const blob = await intentar(() =>
+            formato === "pdf" ? getReportModelo347(modelo.id) : getHojaModelo347(modelo.id));
+        await descargarDocumento(blob, nombreInformeModelo347(modelo, formato));
+    }, [intentar, modelo]);
+
     if (!modelo.id) return null;
 
     const autorizado = puede(REGLA_MODELO_347);
@@ -80,6 +87,16 @@ export const DetalleModelo347 = ({
             texto: t("modelo_347.descargarFichero"),
             onClick: descargarFichero,
             deshabilitado: !autorizado || modelo.totalEntidades === 0,
+        },
+        {
+            texto: t("modelo_347.imprimirPdf"),
+            onClick: () => imprimir("pdf"),
+            deshabilitado: !autorizado,
+        },
+        {
+            texto: t("modelo_347.exportarExcel"),
+            onClick: () => imprimir("xlsx"),
+            deshabilitado: !autorizado,
         },
         {
             texto: t("modelo_347.borrar"),

@@ -284,3 +284,14 @@ export const enviarEmailsModelo347 = async (
 
 export const getFicheroModelo347 = async (id: string): Promise<Blob> =>
     RestAPI.blob(`${baseUrl}/${id}/fichero`, tContabilidad("modelo_347.errorAlGenerarElFichero"));
+
+export const urlReportModelo347 = (id: string): string => `${baseUrl}/${id}/report`;
+export const urlHojaModelo347 = (id: string): string => `${baseUrl}/${id}/hoja?formato=xlsx`;
+
+/** La declaración y sus registros en PDF. */
+export const getReportModelo347 = async (id: string): Promise<Blob> =>
+    RestAPI.blob(urlReportModelo347(id), tContabilidad("modelo_347.errorAlImprimir"));
+
+/** La declaración y sus registros en Excel (xlsx). */
+export const getHojaModelo347 = async (id: string): Promise<Blob> =>
+    RestAPI.blob(urlHojaModelo347(id), tContabilidad("modelo_347.errorAlExportar"));

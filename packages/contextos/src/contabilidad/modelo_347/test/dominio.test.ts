@@ -8,6 +8,7 @@ import {
     modelo347Vacio,
     nuevoModelo347Inicial,
     nombreFicheroModelo347,
+    nombreInformeModelo347,
     registrosPorEnviar,
     textoResultadoCalculo,
     validarModelo347,
@@ -119,5 +120,13 @@ describe("modelo 347 resultado del cálculo", () => {
         expect(texto).toContain("3");
         expect(texto).toContain("2");
         expect(texto.split("\n")).toHaveLength(2);
+    });
+});
+
+describe("modelo 347 informes", () => {
+    test("nombre del PDF y del Excel", () => {
+        const modelo = { ...modelo347Vacio(), anio: 2025 };
+        expect(nombreInformeModelo347(modelo, "pdf")).toBe("modelo_347_2025.pdf");
+        expect(nombreInformeModelo347(modelo, "xlsx")).toBe("modelo_347_2025.xlsx");
     });
 });
