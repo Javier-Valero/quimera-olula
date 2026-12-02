@@ -446,4 +446,16 @@ export const es = {
         errGenerar: "Error al generar el calendario",
         errCambiarDia: "Error al cambiar el día",
     },
+    config: {
+        titulo: "Configuración de producción",
+        descripcion: "Opciones generales de la producción y del Terminal de planta.",
+        ordenes: "Órdenes de producción",
+        terminal: "Terminal de planta",
+        pedidoCompleto: "Fabricar el pedido completo (el asistente de órdenes propone todo lo pendiente del pedido, no solo lo que falta)",
+        usarTramos: "Declarar la producción por tramos (cantidad y lotes consumidos)",
+        mostrarFormulario: "Mostrar el formulario de la tarea",
+        controlTiempo: "Controlar el tiempo de los trabajadores en las tareas",
+        errLeer: "Error al leer la configuración de producción",
+        errGuardar: "Error al guardar la configuración de producción",
+    },
 } as const;

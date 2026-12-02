@@ -445,4 +445,16 @@ export const en: Traduccion<typeof es> = {
         errGenerar: "Error generating the calendar",
         errCambiarDia: "Error changing the day",
     },
+    config: {
+        titulo: "Production settings",
+        descripcion: "General options for production and the shop-floor terminal.",
+        ordenes: "Production orders",
+        terminal: "Shop-floor terminal",
+        pedidoCompleto: "Manufacture the whole order (the order wizard proposes everything pending on the sales order, not only what is missing)",
+        usarTramos: "Report production in batches (quantity and lots consumed)",
+        mostrarFormulario: "Show the task form",
+        controlTiempo: "Track workers' time on tasks",
+        errLeer: "Error reading the production settings",
+        errGuardar: "Error saving the production settings",
+    },
 };
