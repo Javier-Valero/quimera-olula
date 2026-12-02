@@ -111,6 +111,7 @@ export const en: Traduccion<typeof es> = {
         "Ubicaciones": "Locations",
         "Picking fijo": "Fixed picking",
         "Slotting": "Slotting",
+        "Impresoras de etiquetas": "Label printers",
         "Configuración": "Settings",
         // Compras (las que no estaban ya)
         "Compras": "Purchasing",

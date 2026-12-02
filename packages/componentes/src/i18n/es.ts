@@ -110,6 +110,7 @@ export const es = {
         "Ubicaciones": "Ubicaciones",
         "Picking fijo": "Picking fijo",
         "Slotting": "Slotting",
+        "Impresoras de etiquetas": "Impresoras de etiquetas",
         "Configuración": "Configuración",
         // Compras (las que no estaban ya)
         "Compras": "Compras",
