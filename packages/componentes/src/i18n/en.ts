@@ -137,6 +137,8 @@ export const en: Traduccion<typeof es> = {
         "Informe Cuentas Anuales": "Annual accounts report",
         "Informe Estado de cambios en el patrimonio neto": "Statement of changes in equity report",
         "Regularización de IVA": "VAT settlement",
+        "Modelos": "Tax forms",
+        "Modelo 347": "Form 347",
         // Tesorería
         "Tesorería": "Treasury",
         "Remesas de cobro": "Collection remittances",
