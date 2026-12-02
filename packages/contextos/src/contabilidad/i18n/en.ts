@@ -826,6 +826,7 @@ export const en: Traduccion<typeof es> = {
         anio: "Year",
         ejercicio: "Fiscal year",
         nif: "Tax ID",
+        empresa: "Company",
         nifDeclarante: "Declarant tax ID",
         razonSocial: "Company name",
         nombre: "Name",

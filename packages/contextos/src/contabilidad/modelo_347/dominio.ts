@@ -1,6 +1,8 @@
 import { ejercicioActual } from "#/contabilidad/asiento/dominio.ts";
+import { empresaActual } from "#/valores/empresaActual.ts";
 import {
     ClaveModelo347,
+    DeclaranteModelo347,
     EstadoEnvioModelo347,
     Modelo347,
     NuevoModelo347,
@@ -42,9 +44,11 @@ export const modelo347Vacio = (): Modelo347 => ({
 });
 
 export const nuevoModelo347Inicial = (
-    ejercicioId: string = ejercicioActual()
+    ejercicioId: string = ejercicioActual(),
+    empresaId: string = empresaActual()
 ): NuevoModelo347 => ({
     ejercicioId,
+    empresaId,
     nif: "",
     nombre: "",
     telefono: "",
@@ -52,6 +56,34 @@ export const nuevoModelo347Inicial = (
     justificante: "",
     origen: "Facturación",
     serieId: "",
+});
+
+/** Las empresas del usuario (whoami): con más de una (multiempresa) se elige la del modelo. */
+export const empresasDelUsuario = (): { valor: string; descripcion: string }[] => {
+    try {
+        const whoAmI = JSON.parse(localStorage.getItem("whoami") ?? "{}") as {
+            empresas?: { id: string | number; nombre: string }[];
+        };
+        return (whoAmI.empresas ?? []).map((e) => ({ valor: String(e.id), descripcion: e.nombre }));
+    } catch {
+        return [];
+    }
+};
+
+export const hayVariasEmpresas = (empresas: { valor: string }[]): boolean => empresas.length > 1;
+
+/** Los datos del declarante salen de la empresa: al elegirla (o cambiarla) se rellenan de
+ * nuevo, y después se pueden cambiar a mano. */
+export const conDeclarante = (
+    nuevo: NuevoModelo347,
+    declarante: DeclaranteModelo347
+): NuevoModelo347 => ({
+    ...nuevo,
+    empresaId: declarante.empresaId || nuevo.empresaId,
+    nif: declarante.nif,
+    nombre: declarante.nombre,
+    telefono: declarante.telefono,
+    contacto: declarante.contacto,
 });
 
 export const etiquetaModelo347 = (modelo: Modelo347): string =>

@@ -2,7 +2,11 @@ import { describe, expect, test } from "vitest";
 import { RegistroModelo347 } from "../diseño.ts";
 import {
     cambiosModelo347,
+    conDeclarante,
+    empresasDelUsuario,
+    hayVariasEmpresas,
     modelo347Vacio,
+    nuevoModelo347Inicial,
     nombreFicheroModelo347,
     registrosPorEnviar,
     validarModelo347,
@@ -75,5 +79,34 @@ describe("modelo 347 dominio", () => {
             regla: "contabilidad.modelo_347",
             plugin: "modelo_347",
         });
+    });
+});
+
+describe("modelo 347 declarante desde la empresa", () => {
+    const declarante = {
+        empresaId: "2", nif: "B44555666", nombre: "Empresa Dos SL",
+        telefono: "955000111", contacto: "Luis Administrador",
+    };
+
+    test("al elegir la empresa se rellenan de nuevo los datos del declarante", () => {
+        const nuevo = { ...nuevoModelo347Inicial("2025", "1"), nif: "B11222333", nombre: "A mano" };
+
+        expect(conDeclarante(nuevo, declarante)).toMatchObject({
+            ejercicioId: "2025", empresaId: "2", nif: "B44555666", nombre: "Empresa Dos SL",
+            telefono: "955000111", contacto: "Luis Administrador",
+        });
+    });
+
+    test("el desplegable de empresas solo con varias (multiempresa)", () => {
+        localStorage.setItem("whoami", JSON.stringify({
+            empresas: [{ id: 1, nombre: "Uno" }, { id: 2, nombre: "Dos" }],
+        }));
+        expect(empresasDelUsuario()).toEqual([
+            { valor: "1", descripcion: "Uno" }, { valor: "2", descripcion: "Dos" }]);
+        expect(hayVariasEmpresas(empresasDelUsuario())).toBe(true);
+
+        localStorage.setItem("whoami", JSON.stringify({ empresas: [{ id: 1, nombre: "Uno" }] }));
+        expect(hayVariasEmpresas(empresasDelUsuario())).toBe(false);
+        localStorage.removeItem("whoami");
     });
 });

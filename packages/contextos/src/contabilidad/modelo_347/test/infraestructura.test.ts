@@ -46,10 +46,10 @@ describe("modelo 347 infraestructura", () => {
     });
 
     test("nuevoModelo347AApi", () => {
-        const nuevo = { ...nuevoModelo347Inicial("2025"), nif: "B00000000", nombre: "EMPRESA" };
+        const nuevo = { ...nuevoModelo347Inicial("2025", "3"), nif: "B00000000", nombre: "EMPRESA" };
 
         expect(nuevoModelo347AApi(nuevo)).toEqual({
-            ejercicio_id: "2025", nif: "B00000000", nombre: "EMPRESA", telefono: "",
+            ejercicio_id: "2025", empresa_id: "3", nif: "B00000000", nombre: "EMPRESA", telefono: "",
             contacto: "", justificante: "", origen: "Facturación", serie_id: null,
         });
     });

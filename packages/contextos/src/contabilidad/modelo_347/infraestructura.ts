@@ -3,6 +3,7 @@ import { Criteria } from "@olula/lib/diseño.ts";
 import ApiUrls from "#/contabilidad/comun/urls.ts";
 import {
     ClaveModelo347,
+    DeclaranteModelo347,
     DeleteModelo347,
     EstadoEnvioModelo347,
     GetModelo347,
@@ -112,6 +113,7 @@ export const registroModelo347DesdeApi = (api: RegistroModelo347Api): RegistroMo
 
 export const nuevoModelo347AApi = (nuevo: NuevoModelo347) => ({
     ejercicio_id: nuevo.ejercicioId,
+    empresa_id: nuevo.empresaId || null,
     nif: nuevo.nif,
     nombre: nuevo.nombre,
     telefono: nuevo.telefono,
@@ -173,6 +175,26 @@ export const cambiosRegistroAApi = (cambios: Partial<RegistroModelo347>) => {
 
 export const getModelos347: GetModelos347 = async (criteria) =>
     RestAPI.getQuery<Modelo347, Modelo347Api>(baseUrl, criteria, modelo347DesdeApi);
+
+interface DeclaranteModelo347Api {
+    empresa_id: number | string;
+    nif: string;
+    nombre: string;
+    telefono: string;
+    contacto: string;
+}
+
+export const declaranteModelo347DesdeApi = (api: DeclaranteModelo347Api): DeclaranteModelo347 => ({
+    empresaId: String(api.empresa_id),
+    nif: api.nif ?? "",
+    nombre: api.nombre ?? "",
+    telefono: api.telefono ?? "",
+    contacto: api.contacto ?? "",
+});
+
+export const getDeclaranteModelo347 = async (empresaId: string): Promise<DeclaranteModelo347> =>
+    RestAPI.getItem<DeclaranteModelo347, DeclaranteModelo347Api>(
+        `${baseUrl}/declarante/${empresaId}`, declaranteModelo347DesdeApi);
 
 export const getModelo347: GetModelo347 = async (id) =>
     RestAPI.getItem<Modelo347, Modelo347Api>(`${baseUrl}/${id}`, modelo347DesdeApi);

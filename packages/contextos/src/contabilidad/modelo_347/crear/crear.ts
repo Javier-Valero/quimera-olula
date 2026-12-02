@@ -4,6 +4,7 @@ import { NuevoModelo347 } from "../diseño.ts";
 export const metaNuevoModelo347: MetaModelo<NuevoModelo347> = {
     campos: {
         ejercicioId: { requerido: true, maximo: 4 },
+        empresaId: { requerido: false, tipo: "selector" },
         nif: { requerido: true, maximo: 9 },
         nombre: { requerido: true, maximo: 40 },
         telefono: { requerido: false, maximo: 9 },

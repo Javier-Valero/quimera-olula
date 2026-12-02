@@ -6,16 +6,37 @@ import { EmitirEvento } from "@olula/lib/diseño.js";
 import { useFocus } from "@olula/lib/useFocus.ts";
 import { useForm } from "@olula/lib/useForm.js";
 import { useModelo } from "@olula/lib/useModelo.ts";
-import { useCallback, useMemo } from "react";
-import { nuevoModelo347Inicial, opcionesOrigen } from "../dominio.ts";
-import { postModelo347 } from "../infraestructura.ts";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import {
+    conDeclarante,
+    empresasDelUsuario,
+    hayVariasEmpresas,
+    nuevoModelo347Inicial,
+    opcionesOrigen,
+} from "../dominio.ts";
+import { getDeclaranteModelo347, postModelo347 } from "../infraestructura.ts";
 import { metaNuevoModelo347 } from "./crear.ts";
 import { useTContabilidad } from "../../i18n/index.ts";
 
 export const CrearModelo347 = ({ publicar }: { publicar: EmitirEvento }) => {
     const t = useTContabilidad();
     const inicial = useMemo(() => nuevoModelo347Inicial(), []);
-    const { modelo, uiProps, valido } = useModelo(metaNuevoModelo347, inicial);
+    const { modelo, uiProps, valido, set } = useModelo(metaNuevoModelo347, inicial);
+    const empresas = useMemo(() => empresasDelUsuario(), []);
+
+    // Al elegir la empresa (o al abrir, con la de siempre) el declarante sale de su ficha.
+    const modeloRef = useRef(modelo);
+    modeloRef.current = modelo;
+    useEffect(() => {
+        if (!modelo.empresaId) return;
+        let vigente = true;
+        getDeclaranteModelo347(modelo.empresaId)
+            .then((declarante) => {
+                if (vigente) set(conDeclarante(modeloRef.current, declarante));
+            })
+            .catch(() => undefined);
+        return () => { vigente = false; };
+    }, [modelo.empresaId, set]);
 
     const crear_ = useCallback(async () => {
         const id = await postModelo347(modelo);
@@ -31,6 +52,9 @@ export const CrearModelo347 = ({ publicar }: { publicar: EmitirEvento }) => {
         <QModal abierto={true} nombre="crearModelo347" titulo={t("modelo_347.nuevo")} onCerrar={cancelar}>
             <div className="CrearModelo347">
                 <quimera-formulario>
+                    {hayVariasEmpresas(empresas) && (
+                        <QSelect label={t("modelo_347.empresa")} opciones={empresas} {...uiProps("empresaId")} />
+                    )}
                     <QInput label={t("modelo_347.ejercicio")} {...uiProps("ejercicioId")} ref={focus} />
                     <QSelect label={t("modelo_347.origen")} opciones={opcionesOrigen} {...uiProps("origen")} />
                     <QInput label={t("modelo_347.nifDeclarante")} {...uiProps("nif")} />

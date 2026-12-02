@@ -36,6 +36,8 @@ export interface Modelo347 extends Entidad {
 
 export interface NuevoModelo347 extends Modelo {
     ejercicioId: string;
+    /** La empresa del modelo: solo se elige con varias empresas (multiempresa). */
+    empresaId: string;
     nif: string;
     nombre: string;
     telefono: string;
@@ -43,6 +45,16 @@ export interface NuevoModelo347 extends Modelo {
     justificante: string;
     origen: OrigenModelo347;
     serieId: string;
+}
+
+/** Los datos del declarante que propone una empresa (NIF, razón social, teléfono y, como
+ * contacto, el administrador), ya con el formato de la declaración. */
+export interface DeclaranteModelo347 {
+    empresaId: string;
+    nif: string;
+    nombre: string;
+    telefono: string;
+    contacto: string;
 }
 
 /** Eneboo `co_modelo347_tipo2d`: registro de un declarado. */

@@ -827,6 +827,7 @@ export const es = {
         anio: "Año",
         ejercicio: "Ejercicio",
         nif: "NIF",
+        empresa: "Empresa",
         nifDeclarante: "NIF del declarante",
         razonSocial: "Razón social",
         nombre: "Nombre",
