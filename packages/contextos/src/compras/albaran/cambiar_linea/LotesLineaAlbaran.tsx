@@ -3,7 +3,7 @@ import {
     postCrearMovimientoLoteCompra,
 } from "#/almacen/albaran_compra/infraestructura.ts";
 import { Lote, TagLoteOpcion } from "#/almacen/comun/componentes/Lote.tsx";
-import { conAlmacenYFechaDisponible } from "#/almacen/lote/dominio.ts";
+import { extensionLote } from "#/almacen/lote/extension.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { ContextoError } from "@olula/lib/contexto.ts";
@@ -20,8 +20,8 @@ import {
 /**
  * Lotes de una línea de albarán de compra de un artículo por lotes: la lista de sus movimientos y
  * «Añadir lote». Se busca entre los lotes del artículo (pueden ser cientos) o se teclea un código
- * nuevo (lo normal al recibir): entonces se piden su caducidad y, en lascunas, su fecha
- * disponible, y el servidor lo da de alta con el movimiento. Tras añadir o
+ * nuevo (lo normal al recibir): entonces se piden su caducidad y lo que añada la app (en lascunas,
+ * su fecha disponible), y el servidor lo da de alta con el movimiento. Tras añadir o
  * quitar un lote publica `lotes_de_linea_cambiados` (con la línea) para recargarla.
  */
 export const LotesLineaAlbaran = ({
@@ -37,7 +37,7 @@ export const LotesLineaAlbaran = ({
     const [form, setForm] = useState<FormLoteLinea | null>(null);
     const [error, setError] = useState("");
     const [guardando, setGuardando] = useState(false);
-    const conFechaDisponible = conAlmacenYFechaDisponible();
+    const { CamposExtraLoteRecibido } = extensionLote();
 
     const cambiar = (cambios: Partial<FormLoteLinea>) =>
         setForm((actual) => ({ ...(actual ?? formLoteLineaVacio()), ...cambios }));
@@ -117,14 +117,8 @@ export const LotesLineaAlbaran = ({
                             onChange={(valor) => cambiar({ caducidad: valor ?? "" })}
                         />
                     )}
-                    {loteNuevo && conFechaDisponible && (
-                        <QInput
-                            label="Fecha disponible"
-                            tipo="fecha"
-                            nombre="fecha_disponible_lote"
-                            valor={form.fechaDisponible}
-                            onChange={(valor) => cambiar({ fechaDisponible: valor ?? "" })}
-                        />
+                    {loteNuevo && (
+                        <CamposExtraLoteRecibido fechaDisponible={form.fechaDisponible} cambiar={cambiar} />
                     )}
                     {error && <p className="lotes-error" role="alert">{error}</p>}
                     <div className="lotes-formulario-botones">

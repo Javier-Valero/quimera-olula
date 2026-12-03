@@ -1,5 +1,4 @@
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
-import { Almacen } from "#/almacen/comun/componentes/Almacen.tsx";
 import { PLANTILLA_FICHA } from "#/almacen/comun/fichas.ts";
 import { CampoFecha } from "#/produccion/comun/componentes/CampoFecha.tsx";
 import { BorrarSimple } from "#/produccion/comun/maestro_simple/BorrarSimple.tsx";
@@ -20,18 +19,17 @@ import { useNavigate } from "react-router";
 import { Lote, ProduccionLote } from "../diseño.ts";
 import {
     cambiosLote,
-    conAlmacenYFechaDisponible,
     etiquetaEstadoLote,
     fechaDdMmAaaa,
     formatearCantidad,
     loteVacio,
     mensajeRevisados,
-    metaLote,
     nombreEtiquetaLote,
     textoArticulo,
     tituloLote,
 } from "../dominio.ts";
 import { ImprimirEtiquetasLote } from "../etiqueta/ImprimirEtiquetasLote.tsx";
+import { extensionLote } from "../extension.ts";
 import { deleteLote, getEtiquetaLote, getLote, patchLote, revisarLote } from "../infraestructura.ts";
 import "../maestro/MaestroLote.css";
 
@@ -63,26 +61,26 @@ const DatosProduccion = ({ p }: { p: ProduccionLote }) => (
  * ficha de producción y (con `produccion.trazabilidad`) sus movimientos y su trazabilidad hacia
  * atrás y hacia delante. «Revisar lote» recalcula sus cantidades.
  *
- * Se editan (autoguardado) la caducidad y, en lascunas, el almacén y la fecha disponible; el
- * código y el artículo no. «Borrar» solo funciona si el lote no tiene movimientos de stock.
+ * Se editan (autoguardado) la caducidad y lo que añada la app (en lascunas, el almacén y la fecha
+ * disponible); el código y el artículo no. «Borrar» solo funciona si el lote no tiene movimientos de stock.
  */
 export const DetalleLote = ({ id, publicar = async () => {} }: { id?: string; publicar?: EmitirEvento }) => {
     const { ctx, emitir } = useMaquina(getMaquina, contextoInicial, publicar);
     const lote: Lote = ctx.entidad;
     const { intentar } = useContext(ContextoError);
 
-    const conAlmacen = conAlmacenYFechaDisponible();
+    const { metaLote, CamposExtraLote } = extensionLote();
     const editable = puede("almacen.lote.cambiar");
-    const meta = useMemo(() => metaLote(conAlmacen, editable), [conAlmacen, editable]);
+    const meta = useMemo(() => metaLote(editable), [metaLote, editable]);
 
     const autoGuardar = useCallback(
         async (editado: Lote) => {
-            const cambios = cambiosLote(lote, editado, conAlmacen);
+            const cambios = cambiosLote(lote, editado);
             if (Object.keys(cambios).length === 0) return;
             await intentar(() => patchLote(lote.id, cambios));
             await emitir("entidad_guardada");
         },
-        [lote, conAlmacen, intentar, emitir]
+        [lote, intentar, emitir]
     );
 
     const { uiProps } = useModelo(meta, lote, autoGuardar);
@@ -150,10 +148,7 @@ export const DetalleLote = ({ id, publicar = async () => {} }: { id?: string; pu
                                 <QInput label="Artículo" nombre="articulo" valor={textoArticulo(lote)} soloLectura />
                                 <QInput label="Referencia" nombre="sku" valor={lote.sku} soloLectura enlace={PLANTILLA_FICHA.articulo} />
                                 <QInput label="En almacén" nombre="enAlmacen" valor={formatearCantidad(lote.enAlmacen)} soloLectura />
-                                {conAlmacen && <Almacen {...uiProps("almacenId")} />}
-                                {conAlmacen && (
-                                    <CampoFecha label="Fecha disponible" {...uiProps("fechaDisponible")} soloLectura={!editable} />
-                                )}
+                                <CamposExtraLote uiProps={uiProps} editable={editable} />
                                 {p && <DatosProduccion p={p} />}
                             </quimera-formulario>
                         </Tab>,

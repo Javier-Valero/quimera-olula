@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Lote, NuevoLote } from "../diseño.ts";
-import { cambiosLote, loteVacio, nuevoLoteVacio, validarLote, validarNuevoLote } from "../dominio.ts";
+import { cambiosLote, loteVacio, nuevoLoteVacio, validarNuevoLote } from "../dominio.ts";
 import { cambiosLoteAApi, loteDesdeApi, nuevoLoteAApi } from "../infraestructura.ts";
 
 const nuevo = (cambios: Partial<NuevoLote> = {}): NuevoLote => ({
@@ -13,15 +13,13 @@ const lote = (cambios: Partial<Lote> = {}): Lote => ({
 });
 
 describe("lote: alta", () => {
-    it("pide código, artículo por lotes y, con almacén, el almacén", () => {
-        expect(validarNuevoLote(nuevo(), false)).toBe(true);
-        expect(validarNuevoLote(nuevo({ id: "  " }), false)).toBe("El código es obligatorio");
-        expect(validarNuevoLote(nuevo({ id: "X".repeat(31) }), false))
+    it("pide código y artículo por lotes (el almacén solo lo pide lascunas)", () => {
+        expect(validarNuevoLote(nuevo())).toBe(true);
+        expect(validarNuevoLote(nuevo({ id: "  " }))).toBe("El código es obligatorio");
+        expect(validarNuevoLote(nuevo({ id: "X".repeat(31) })))
             .toBe("El código admite como máximo 30 caracteres");
-        expect(validarNuevoLote(nuevo({ sku: "" }), false)).toBe("El artículo es obligatorio");
-        expect(validarNuevoLote(nuevo({ porLotes: false }), false)).toBe("El artículo no se gestiona por lotes");
-        expect(validarNuevoLote(nuevo(), true)).toBe("El almacén es obligatorio");
-        expect(validarNuevoLote(nuevo({ almacenId: "FIN1" }), true)).toBe(true);
+        expect(validarNuevoLote(nuevo({ sku: "" }))).toBe("El artículo es obligatorio");
+        expect(validarNuevoLote(nuevo({ porLotes: false }))).toBe("El artículo no se gestiona por lotes");
     });
 
     it("manda a la API solo lo que hay (sin almacén ni fecha si están vacíos)", () => {
@@ -45,18 +43,12 @@ describe("lote: ficha", () => {
         expect(leido.fechaDisponible).toBe("2026-12-01");
     });
 
-    it("con almacén no se puede dejar sin él", () => {
-        expect(validarLote(lote({ almacenId: "" }), true)).toBe("El almacén es obligatorio");
-        expect(validarLote(lote({ almacenId: "" }), false)).toBe(true);
-    });
-
-    it("solo cambia lo que se ha tocado; sin almacén, ni almacén ni fecha", () => {
+    it("solo cambia lo que se ha tocado", () => {
         const anterior = lote();
-        expect(cambiosLote(anterior, anterior, true)).toEqual({});
-        expect(cambiosLote(anterior, lote({ caducidad: "" }), true)).toEqual({ caducidad: "" });
-        expect(cambiosLote(anterior, lote({ almacenId: "FIN2", fechaDisponible: "2026-12-15" }), true))
+        expect(cambiosLote(anterior, anterior)).toEqual({});
+        expect(cambiosLote(anterior, lote({ caducidad: "" }))).toEqual({ caducidad: "" });
+        expect(cambiosLote(anterior, lote({ almacenId: "FIN2", fechaDisponible: "2026-12-15" })))
             .toEqual({ almacenId: "FIN2", fechaDisponible: "2026-12-15" });
-        expect(cambiosLote(anterior, lote({ almacenId: "FIN2" }), false)).toEqual({});
     });
 
     it("un valor vacío se manda a la API como null (lo quita)", () => {

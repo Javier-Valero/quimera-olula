@@ -36,8 +36,8 @@ export interface Lote extends Entidad {
     /** `null` sin el plugin `produccion`. */
     produccion: ProduccionLote | null;
     /**
-     * Almacén (finca) y fecha en que el lote estará disponible. Solo los tiene el backend con el
-     * plugin de trazabilidad de lascunas (`conAlmacenYFechaDisponible`); en el resto, vacíos.
+     * Almacén (finca) y fecha en que el lote estará disponible. Solo los da el backend con el
+     * plugin de trazabilidad de lascunas, y solo la app lascunas los muestra; en el resto, vacíos.
      */
     almacenId: string;
     fechaDisponible: string;

@@ -1,22 +1,21 @@
-import { Almacen } from "#/almacen/comun/componentes/Almacen.tsx";
 import { Articulo } from "#/almacen/comun/componentes/Articulo.tsx";
 import { CampoFecha } from "#/produccion/comun/componentes/CampoFecha.tsx";
 import { CrearSimple } from "#/produccion/comun/maestro_simple/CrearSimple.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
-import { useMemo } from "react";
 import { NuevoLote } from "../diseño.ts";
-import { conAlmacenYFechaDisponible, metaNuevoLote, nuevoLoteVacio } from "../dominio.ts";
+import { nuevoLoteVacio } from "../dominio.ts";
+import { extensionLote } from "../extension.ts";
 import { postLote } from "../infraestructura.ts";
 import "./CrearLote.css";
 
 /**
- * Alta de un lote: código, artículo (solo por lotes) y caducidad; en lascunas, también almacén
- * (obligatorio) y fecha disponible. Publica `entidad_creada` con el código o `alta_cancelada`.
+ * Alta de un lote: código, artículo (solo por lotes) y caducidad, más los campos que añada la app
+ * (en lascunas, almacén obligatorio y fecha disponible). Publica `entidad_creada` con el código o
+ * `alta_cancelada`.
  */
 export const CrearLote = ({ publicar }: { publicar: EmitirEvento }) => {
-    const conAlmacen = conAlmacenYFechaDisponible();
-    const meta = useMemo(() => metaNuevoLote(conAlmacen), [conAlmacen]);
+    const { metaNuevoLote: meta, CamposExtraNuevoLote } = extensionLote();
 
     return (
         <CrearSimple<NuevoLote>
@@ -27,7 +26,9 @@ export const CrearLote = ({ publicar }: { publicar: EmitirEvento }) => {
             meta={meta}
             vacio={nuevoLoteVacio}
             crear={postLote}
-            campos={({ modelo, uiProps, set }, focus) => (
+            campos={(hook, focus) => {
+                const { modelo, uiProps, set } = hook;
+                return (
                 <>
                     <QInput label="Código" {...uiProps("id")} maxLength={30} ref={focus} />
                     <Articulo
@@ -41,13 +42,13 @@ export const CrearLote = ({ publicar }: { publicar: EmitirEvento }) => {
                         })}
                     />
                     <CampoFecha label="Caducidad" {...uiProps("caducidad")} />
-                    {conAlmacen && <Almacen {...uiProps("almacenId")} />}
-                    {conAlmacen && <CampoFecha label="Fecha disponible" {...uiProps("fechaDisponible")} />}
+                    <CamposExtraNuevoLote modelo={hook} />
                     {modelo.porLotes === false && (
                         <p className="aviso-lote" role="alert">El artículo no se gestiona por lotes</p>
                     )}
                 </>
-            )}
+                );
+            }}
         />
     );
 };
