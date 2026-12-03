@@ -6,7 +6,7 @@ import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { BotonLoginPasskey } from "../../passkey/vistas/BotonLoginPasskey.tsx";
 import { EnlaceMagicoPasskey } from "../../passkey/vistas/EnlaceMagicoPasskey.tsx";
-import { login } from "../dominio.ts";
+import { login, mensajeErrorLogin } from "../dominio.ts";
 import { permisosGrupo, whoAmI, whoAmIStorage } from "../infraestructura.ts";
 import estilos from "./Login.module.css";
 import { OlvideMiContrasena } from "./OlvideMiContrasena.tsx";
@@ -21,8 +21,12 @@ export const Login = () => {
   const [mostrarContraseña, setMostrarContraseña] = useState(false);
   const [id, setId] = useState("");
   const [contraseña, setContraseña] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [cargando, setCargando] = useState(false);
 
   const handleLogin = async () => {
+    setError(null);
+    setCargando(true);
     return login(id, contraseña)
       .then(() =>
         whoAmI().then((datosWhoAmI) => {
@@ -30,7 +34,9 @@ export const Login = () => {
           permisosGrupo.actualizar(datosWhoAmI.permisos);
         })
       )
-      .then(() => navigate("/"));
+      .then(() => navigate("/"))
+      .catch((e) => setError(mensajeErrorLogin(e)))
+      .finally(() => setCargando(false));
   };
 
   const { app } = useContext(FactoryCtx);
@@ -57,7 +63,10 @@ export const Login = () => {
             nombre="id"
             tipo={app.Auth.formato_login as TipoFormato}
             valor={id}
-            onChange={(v) => setId(v)}
+            onChange={(v) => {
+              setId(v);
+              setError(null);
+            }}
             autocompletar='on'
           />
           <QInput
@@ -65,7 +74,10 @@ export const Login = () => {
             nombre="contraseña"
             tipo={mostrarContraseña ? "texto" : "contraseña"}
             valor={contraseña}
-            onChange={(v) => setContraseña(v)}
+            onChange={(v) => {
+              setContraseña(v);
+              setError(null);
+            }}
           />
           <div>
             <QCheckbox
@@ -77,10 +89,15 @@ export const Login = () => {
             />
           </div>
           <div>
-            <QBoton tamaño="mediano" ancho onClick={handleLogin}>
+            <QBoton tamaño="mediano" ancho onClick={handleLogin} deshabilitado={cargando}>
               {t("login.iniciarSesion")}
             </QBoton>
           </div>
+          {error && (
+            <p role="alert" className={estilos.error}>
+              {error}
+            </p>
+          )}
         </quimera-formulario>
         <div style={{ marginTop: "0.0rem" }}>
           <OlvideMiContrasena />
