@@ -2,30 +2,26 @@ import {
     postBorrarMovimientoLoteCompra,
     postCrearMovimientoLoteCompra,
 } from "#/almacen/albaran_compra/infraestructura.ts";
-import { Lote as LoteAlmacen } from "#/almacen/lote/diseño.ts";
-import { getLotes } from "#/almacen/lote/infraestructura.ts";
-import { conAlmacenYFechaDisponible, criteriaLotesArticulo } from "#/almacen/lote/dominio.ts";
+import { Lote, TagLoteOpcion } from "#/almacen/comun/componentes/Lote.tsx";
+import { conAlmacenYFechaDisponible } from "#/almacen/lote/dominio.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
-import { QSelect } from "@olula/componentes/atomos/qselect.tsx";
 import { ContextoError } from "@olula/lib/contexto.ts";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useState } from "react";
 import { Albaran, LineaAlbaran, MovimientoLote } from "../diseño.ts";
 import {
     eleccionLote,
     FormLoteLinea,
     formLoteLineaVacio,
     movimientoLoteDesdeForm,
-    OPCION_LOTE_NUEVO,
-    opcionesLoteLinea,
 } from "../dominio.ts";
 
 /**
  * Lotes de una línea de albarán de compra de un artículo por lotes: la lista de sus movimientos y
- * «Añadir lote». Se elige uno de los lotes que ya existen del artículo o «Nuevo lote…» (lo normal al
- * recibir): entonces se piden su código, su caducidad y, en lascunas, su fecha disponible, y el
- * servidor lo da de alta con el movimiento. Tras añadir o
+ * «Añadir lote». Se busca entre los lotes del artículo (pueden ser cientos) o se teclea un código
+ * nuevo (lo normal al recibir): entonces se piden su caducidad y, en lascunas, su fecha
+ * disponible, y el servidor lo da de alta con el movimiento. Tras añadir o
  * quitar un lote publica `lotes_de_linea_cambiados` (con la línea) para recargarla.
  */
 export const LotesLineaAlbaran = ({
@@ -41,32 +37,15 @@ export const LotesLineaAlbaran = ({
     const [form, setForm] = useState<FormLoteLinea | null>(null);
     const [error, setError] = useState("");
     const [guardando, setGuardando] = useState(false);
-    const [eleccion, setEleccion] = useState("");
-    const [lotes, setLotes] = useState<LoteAlmacen[]>([]);
     const conFechaDisponible = conAlmacenYFechaDisponible();
-    const abierto = form !== null;
-
-    // Al abrir «Añadir lote», los lotes que ya existen del artículo de la línea.
-    useEffect(() => {
-        if (!abierto || !linea.referencia) return;
-        let vigente = true;
-        getLotes(criteriaLotesArticulo(linea.referencia))
-            .then((respuesta) => { if (vigente) setLotes(respuesta.datos); })
-            .catch(() => { if (vigente) setLotes([]); });
-        return () => { vigente = false; };
-    }, [abierto, linea.referencia]);
 
     const cambiar = (cambios: Partial<FormLoteLinea>) =>
         setForm((actual) => ({ ...(actual ?? formLoteLineaVacio()), ...cambios }));
 
-    const onEleccion = (valor: string) => {
-        setEleccion(valor);
-        cambiar(eleccionLote(valor, lotes));
-    };
+    const onEleccion = (opcion: TagLoteOpcion | null) => cambiar(eleccionLote(opcion));
 
     const cancelar = () => {
         setForm(null);
-        setEleccion("");
         setError("");
     };
 
@@ -81,7 +60,6 @@ export const LotesLineaAlbaran = ({
         try {
             await intentar(() => postCrearMovimientoLoteCompra(albaran.id, linea.id, movimiento));
             setForm(null);
-            setEleccion("");
             setError("");
             await publicar("lotes_de_linea_cambiados", linea.id);
         } catch {
@@ -100,7 +78,7 @@ export const LotesLineaAlbaran = ({
         }
     }, [intentar, albaran.id, linea.id, publicar]);
 
-    const loteNuevo = eleccion === OPCION_LOTE_NUEVO;
+    const loteNuevo = !!form?.loteId && !form.loteRegistrado;
 
     return (
         <div className="lotes-seccion">
@@ -115,21 +93,15 @@ export const LotesLineaAlbaran = ({
 
             {form && (
                 <div className="lotes-formulario">
-                    <QSelect
+                    <Lote
                         label="Lote"
                         nombre="lote_elegido"
-                        valor={eleccion}
-                        opciones={opcionesLoteLinea(lotes)}
-                        onChange={(opcion) => onEleccion(opcion?.valor ?? "")}
+                        sku={linea.referencia || undefined}
+                        valor={form.loteId}
+                        permitirNuevo
+                        onChange={onEleccion}
                     />
-                    {loteNuevo && (
-                        <QInput
-                            label="Código del lote nuevo"
-                            nombre="nuevo_lote_id"
-                            valor={form.loteId}
-                            onChange={(valor) => cambiar({ loteId: valor ?? "" })}
-                        />
-                    )}
+                    {loteNuevo && <p className="lotes-aviso">Lote nuevo: se dará de alta al añadirlo.</p>}
                     <QInput
                         label="Cantidad"
                         nombre="nueva_cantidad_lote"

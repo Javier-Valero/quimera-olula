@@ -76,6 +76,13 @@
         font-style: italic;
     }
 
+    .lotes-aviso {
+        width: 100%;
+        margin: 0;
+        font-size: var(--tamaño-letra-s);
+        color: var(--color-texto-secundario, #888);
+    }
+
     .lotes-error {
         width: 100%;
         margin: 0;

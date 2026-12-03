@@ -1,6 +1,4 @@
 import { EstadoEtiqueta } from "#/comun/diseño.ts";
-import { Lote } from "#/almacen/lote/diseño.ts";
-import { opcionesLote } from "#/almacen/lote/dominio.ts";
 import { MetaModelo } from "@olula/lib/dominio.ts";
 import { articuloDeLineaValido, getTipoArticulo } from "../comun/dominio.ts";
 import {
@@ -132,22 +130,15 @@ export const movimientoLoteDesdeForm = (form: FormLoteLinea): {
     };
 };
 
-/** Valor de la opción «Nuevo lote…» del desplegable de lotes. */
-export const OPCION_LOTE_NUEVO = "__nuevo__";
-
-/** Los lotes que ya existen del artículo y, al final, «Nuevo lote…» (lo normal al recibir). */
-export const opcionesLoteLinea = (lotes: Pick<Lote, "id" | "caducidad" | "enAlmacen">[]) => [
-    ...opcionesLote(lotes),
-    { valor: OPCION_LOTE_NUEVO, descripcion: "Nuevo lote…" },
-];
-
-/** Lo que se elige en el desplegable: un lote que existe (con su caducidad) o uno nuevo. */
+/**
+ * Lo que se elige en el buscador de lotes: un lote que existe del artículo (trae su `sku` y su
+ * caducidad), un código nuevo tecleado (lo normal al recibir: solo `valor`) o nada.
+ */
 export const eleccionLote = (
-    valor: string,
-    lotes: Pick<Lote, "id" | "caducidad">[]
+    opcion: { valor: string; sku?: string; caducidad?: string | null } | null
 ): Pick<FormLoteLinea, "loteId" | "loteRegistrado" | "caducidad" | "fechaDisponible"> => {
-    const lote = lotes.find((l) => l.id === valor);
-    return lote
-        ? { loteId: lote.id, loteRegistrado: true, caducidad: lote.caducidad, fechaDisponible: "" }
-        : { loteId: "", loteRegistrado: false, caducidad: "", fechaDisponible: "" };
+    if (!opcion?.valor) return { loteId: "", loteRegistrado: false, caducidad: "", fechaDisponible: "" };
+    return opcion.sku
+        ? { loteId: opcion.valor, loteRegistrado: true, caducidad: opcion.caducidad ?? "", fechaDisponible: "" }
+        : { loteId: opcion.valor, loteRegistrado: false, caducidad: "", fechaDisponible: "" };
 };

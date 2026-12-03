@@ -1,17 +1,14 @@
-import { Lote as LoteAlmacen } from "#/almacen/lote/diseño.ts";
-import { criteriaLotesArticulo, opcionesLote } from "#/almacen/lote/dominio.ts";
-import { getLotes } from "#/almacen/lote/infraestructura.ts";
+import { Lote } from "#/almacen/comun/componentes/Lote.tsx";
 import { ArticuloLinea } from "#/ventas/comun/componentes/articulo_linea/ArticuloLinea.tsx";
 import { GrupoIvaProducto } from "#/ventas/comun/componentes/grupo_iva_producto.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QCheckbox } from "@olula/componentes/atomos/qcheckbox.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
-import { QSelect } from "@olula/componentes/atomos/qselect.tsx";
 import { QModal } from "@olula/componentes/index.js";
 import { useForm } from "@olula/lib/useForm.js";
 import { ProcesarEvento } from "@olula/lib/useMaquina.js";
 import { useModelo } from "@olula/lib/useModelo.ts";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { LineaAlbaran, MovimientoLote } from "../diseño.ts";
 import { patchLinea } from "../infraestructura.ts";
 import "./CambiarLinea.css";
@@ -59,19 +56,9 @@ export const CambiarLinea = ({
   const [mostrandoFormularioLote, setMostrandoFormularioLote] = useState(false);
   const [nuevoLoteId, setNuevoLoteId] = useState("");
   const [nuevaCantidad, setNuevaCantidad] = useState("");
-  const [lotes, setLotes] = useState<LoteAlmacen[]>([]);
+  // Buscador de los lotes del artículo de la línea (pueden ser cientos): en una venta el lote
+  // tiene que existir, no se ofrece uno nuevo.
   const referencia = modelo.referencia;
-
-  // Al abrir «Añadir lote», los lotes del artículo de la línea (como en el albarán de compra,
-  // pero en una venta el lote tiene que existir: no se ofrece uno nuevo).
-  useEffect(() => {
-    if (!mostrandoFormularioLote || !referencia) return;
-    let vigente = true;
-    getLotes(criteriaLotesArticulo(referencia))
-      .then((respuesta) => { if (vigente) setLotes(respuesta.datos); })
-      .catch(() => { if (vigente) setLotes([]); });
-    return () => { vigente = false; };
-  }, [mostrandoFormularioLote, referencia]);
 
   const cambiar_ = useCallback(async () => {
     await patchLinea(albaranId, modelo);
@@ -140,11 +127,11 @@ export const CambiarLinea = ({
 
               {mostrandoFormularioLote && (
                 <div className="lotes-formulario">
-                  <QSelect
+                  <Lote
                     label="Lote"
                     nombre="nuevo_lote_id"
+                    sku={referencia || undefined}
                     valor={nuevoLoteId}
-                    opciones={opcionesLote(lotes)}
                     onChange={(opcion) => setNuevoLoteId(opcion?.valor ?? "")}
                   />
                   <QInput

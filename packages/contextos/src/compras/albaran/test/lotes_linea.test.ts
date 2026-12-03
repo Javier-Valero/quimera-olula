@@ -4,8 +4,6 @@ import {
     eleccionLote,
     formLoteLineaVacio,
     movimientoLoteDesdeForm,
-    OPCION_LOTE_NUEVO,
-    opcionesLoteLinea,
 } from "../dominio.ts";
 import { LineaAlbaranApi, lineaAlbaranDesdeApi } from "../infraestructura.ts";
 
@@ -62,23 +60,21 @@ describe("albarán de compra: añadir lote", () => {
     });
 });
 
-describe("albarán de compra: desplegable de lotes", () => {
-    const lotes = [{ id: "L1", caducidad: "2027-02-27", enAlmacen: 12.5 }, { id: "L2", caducidad: "", enAlmacen: 0 }];
-
-    it("ofrece los lotes que existen (caducidad y en almacén) y, al final, uno nuevo", () => {
-        expect(opcionesLoteLinea(lotes)).toEqual([
-            { valor: "L1", descripcion: "L1 · caduca 27/02/2027 · 12,5 en almacén" },
-            { valor: "L2", descripcion: "L2 · 0 en almacén" },
-            { valor: OPCION_LOTE_NUEVO, descripcion: "Nuevo lote…" },
-        ]);
-        expect(opcionesLoteLinea([])).toEqual([{ valor: OPCION_LOTE_NUEVO, descripcion: "Nuevo lote…" }]);
-    });
-
-    it("elegir uno que existe lo deja registrado con su caducidad; «Nuevo lote…», vacío", () => {
-        expect(eleccionLote("L1", lotes)).toEqual({
+describe("albarán de compra: buscador de lotes", () => {
+    it("un lote que existe queda registrado con su caducidad", () => {
+        expect(eleccionLote({ valor: "L1", sku: "PLANTA", caducidad: "2027-02-27" })).toEqual({
             loteId: "L1", loteRegistrado: true, caducidad: "2027-02-27", fechaDisponible: "",
         });
-        expect(eleccionLote(OPCION_LOTE_NUEVO, lotes)).toEqual({
+        expect(eleccionLote({ valor: "L2", sku: "PLANTA", caducidad: null })).toEqual({
+            loteId: "L2", loteRegistrado: true, caducidad: "", fechaDisponible: "",
+        });
+    });
+
+    it("un código tecleado que no está es un lote nuevo; sin elección, vacío", () => {
+        expect(eleccionLote({ valor: "NUEVO1" })).toEqual({
+            loteId: "NUEVO1", loteRegistrado: false, caducidad: "", fechaDisponible: "",
+        });
+        expect(eleccionLote(null)).toEqual({
             loteId: "", loteRegistrado: false, caducidad: "", fechaDisponible: "",
         });
     });
