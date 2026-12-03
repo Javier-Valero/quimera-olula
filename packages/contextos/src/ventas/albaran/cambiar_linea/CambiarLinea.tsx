@@ -178,7 +178,7 @@ export const CambiarLinea = ({
               )}
 
               {movimientos.length === 0 && !mostrandoFormularioLote && (
-                <p className="lotes-vacio">Sin movimientos de lote.</p>
+                <p className="lotes-vacio">{t("comun.sinMovimientosDeLote")}</p>
               )}
             </div>
           )}
@@ -195,11 +195,11 @@ export const CambiarLinea = ({
 
           {mostrarMas && (
             <>
-              <div className="seccion-separador">Descuento</div>
+              <div className="seccion-separador">{t("comun.seccionDescuento")}</div>
               <QInput label={t("documento.formLinea.descuento")} {...uiProps("dto_porcentual")} />
               <QInput label={t("documento.formLinea.dtoLineal")} {...uiProps("dto_lineal")} />
 
-              <div className="seccion-separador">Impuestos</div>
+              <div className="seccion-separador">{t("comun.seccionImpuestos")}</div>
               <GrupoIvaProducto {...uiProps("grupo_iva_producto_id")} soloLectura={!libre} />
               <QInput label={t("documento.formLinea.iva")} {...uiProps("tipo_iva")} soloLectura />
               <QCheckbox label={t("documento.formLinea.ivaIncluido")} {...uiProps("iva_incluido")} soloLectura={!libre} />
@@ -214,7 +214,7 @@ export const CambiarLinea = ({
 
         <div className="botones maestro-botones ">
           <QBoton onClick={cambiar} deshabilitado={!(valido && modificado)}>
-            Guardar
+            {t("comun.guardar")}
           </QBoton>
         </div>
       </div>

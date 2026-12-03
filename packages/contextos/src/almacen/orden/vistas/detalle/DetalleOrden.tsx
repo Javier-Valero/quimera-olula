@@ -175,10 +175,9 @@ export const DetalleOrden = ({
                     </QBoton>
                 )}
                 <QBoton variante="borde" onClick={imprimirEtiquetas}>{t("orden.imprimirEtiquetas")}</QBoton>
-                <QBoton variante="borde" onClick={imprimirEtiquetas}>Imprimir etiquetas</QBoton>
                 {impresionEtiquetasActiva() && (
                     <QBoton variante="borde" onClick={() => emitir("impresion_etiquetas_solicitada")}>
-                        Etiquetas a impresora
+                        {t("orden.etiquetasAImpresora")}
                     </QBoton>
                 )}
                 {sgaActivo && (
