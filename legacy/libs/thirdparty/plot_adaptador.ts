@@ -29,7 +29,7 @@ const ENTIDAD = /&amp;(#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);/gi;
 
 export const sanearTexto = (valor: string): string =>
   escaparHtml(valor)
-    .replace(FORMATO_PERMITIDO, (coincidencia, cierre: string | undefined, etiqueta: string | undefined) =>
+    .replace(FORMATO_PERMITIDO, (_coincidencia, cierre: string | undefined, etiqueta: string | undefined) =>
       etiqueta ? `<${cierre ?? ""}${etiqueta.toLowerCase()}>` : "<br>",
     )
     .replace(ENTIDAD, "&$1;");
