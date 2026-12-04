@@ -2,12 +2,13 @@ import { Criteria, Filtro } from "@olula/lib/diseño.ts";
 import { MetaModelo } from "@olula/lib/dominio.ts";
 import { comoBooleano, primerError, sinTexto } from "../comun/dominio.ts";
 import { ComponenteFabricacion, FabricacionArticulo } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 /** Un artículo fabricado necesita un tipo de proceso (el servidor exige además que sea de fabricación). */
 export const validarFabricacion = (a: Pick<FabricacionArticulo, "fabricado" | "tipoProcesoId">): string | true =>
     primerError(
         comoBooleano(a.fabricado) && sinTexto(a.tipoProcesoId)
-            ? "Un artículo fabricado necesita un tipo de proceso" : null,
+            ? tProduccion("articulo.necesitaTipoProceso") : null,
     );
 
 export const metaFabricacion: MetaModelo<FabricacionArticulo> = {

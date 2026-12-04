@@ -10,8 +10,9 @@ import { nombreTarea, opcionTareaProceso } from "../../tipo_proceso/dominio.ts";
 import { getTareasProceso } from "../../tipo_proceso/infraestructura.ts";
 import { ComponenteFabricacion, FabricacionArticulo } from "../diseño.ts";
 import { patchTareaComponente } from "../infraestructura.ts";
+import { tProduccion, useTProduccion } from "../../i18n/index.ts";
 
-const sinTarea: OpcionMaestro = { valor: "", descripcion: "— Sin tarea —" };
+const sinTarea: OpcionMaestro = { valor: "", get descripcion() { return tProduccion("articulo.sinTarea"); } };
 
 /**
  * Componentes del artículo con la tarea del proceso en la que se consume cada uno
@@ -25,6 +26,7 @@ export const ComponentesFabricacion = ({
     articulo: FabricacionArticulo;
     recargar: () => Promise<void>;
 }) => {
+    const t = useTProduccion();
     const { intentar } = useContext(ContextoError);
     const [tareas, setTareas] = useState<OpcionMaestro[]>([]);
     const tipoProcesoId = articulo.tipoProcesoId;
@@ -51,18 +53,18 @@ export const ComponentesFabricacion = ({
         ...tareas,
         // La tarea actual puede ser de otro proceso (lo avisa el servidor): se muestra igualmente.
         ...(c.tareaProcesoId && !tareas.some((t) => t.valor === c.tareaProcesoId)
-            ? [{ valor: c.tareaProcesoId, descripcion: `${nombreTarea(c.codigoTarea, c.tarea)} (otro proceso)` }]
+            ? [{ valor: c.tareaProcesoId, descripcion: t("articulo.otroProceso", { tarea: nombreTarea(c.codigoTarea, c.tarea) }) }]
             : []),
     ];
 
     const metaTabla: MetaTabla<ComponenteFabricacion> = [
-        { id: "articuloId", cabecera: "Componente", estilo: "secundario", ancho: "18%" },
-        { id: "descripcion", cabecera: "Descripción" },
-        { id: "cantidad", cabecera: "Cantidad", tipo: "numero", ancho: "10%" },
-        { id: "porLotes", cabecera: "Por lotes", ancho: "12%", render: (c) => siONada(c.porLotes) },
+        { id: "articuloId", cabecera: t("articulo.componente"), estilo: "secundario", ancho: "18%" },
+        { id: "descripcion", cabecera: t("comun.descripcion") },
+        { id: "cantidad", cabecera: t("articulo.cantidad"), tipo: "numero", ancho: "10%" },
+        { id: "porLotes", cabecera: t("articulo.porLotes"), ancho: "12%", render: (c) => siONada(c.porLotes) },
         {
             id: "tarea",
-            cabecera: "Se consume en",
+            cabecera: t("articulo.seConsumeEn"),
             ancho: "40%",
             render: (c) => conTareas
                 ? (
@@ -81,11 +83,11 @@ export const ComponentesFabricacion = ({
 
     return (
         <div className="ComponentesFabricacion">
-            <h3>Componentes</h3>
+            <h3>{t("articulo.componentes")}</h3>
             {articulo.componentes.length === 0
-                ? <p>El artículo no tiene componentes.</p>
+                ? <p>{t("articulo.sinComponentes")}</p>
                 : <>
-                    {!tipoProcesoId && <p className="nota">Elija un tipo de proceso para indicar en qué tarea se consume cada componente.</p>}
+                    {!tipoProcesoId && <p className="nota">{t("articulo.eligeTipoProceso")}</p>}
                     <QTabla<ComponenteFabricacion> metaTabla={metaTabla} datos={articulo.componentes} cargando={false} orden={[]} />
                 </>}
         </div>
