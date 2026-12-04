@@ -20,6 +20,7 @@ import { TarjetaTarea } from "../../comun/componentes/TarjetaTarea.tsx";
 import { buscarProductos } from "../../nueva_tarea/infraestructura.ts";
 import { getTareasTrato } from "../../tareas/infraestructura.ts";
 import { TipoTrato } from "../../tratos/diseño.ts";
+import { tiposTratoElegibles } from "../../tratos/dominio.ts";
 import { getTiposTrato } from "../../tratos/infraestructura.ts";
 import { getContactosCliente } from "../../visita/infraestructura.ts";
 import {
@@ -36,6 +37,7 @@ import {
 import {
     accionGanar,
     accionInicialDesdeTexto,
+    errorCreandoDocumento,
     cambioEstado,
     datosConDireccionUnica,
     datosDocumentoIniciales,
@@ -270,8 +272,11 @@ export const DetalleTrato = () => {
         const documento = dialogo.documento;
         setProcesando(true);
         try {
-            const idDocumento = await intentar(() => crearDocumentoTrato(documento, trato, datosDocumento, agentePropio));
+            const idDocumento = await crearDocumentoTrato(documento, trato, datosDocumento, agentePropio);
             navigate(documento === "presupuesto" ? rutasSmartsales.presupuesto(idDocumento) : rutasSmartsales.pedido(idDocumento));
+        } catch (error) {
+            // El ERP puede rechazarlo (p. ej. la validación VIES de un cliente UE): se avisa en el diálogo.
+            setErrores([errorCreandoDocumento(documento, error)]);
         } finally {
             setProcesando(false);
         }
@@ -392,7 +397,10 @@ export const DetalleTrato = () => {
                             label="Tipo de trato"
                             nombre="tipo_trato"
                             valor={edicion.idTipoTrato ?? ""}
-                            opciones={tipos.map((t) => ({ valor: t.id, descripcion: t.descripcion }))}
+                            opciones={tiposTratoElegibles(tipos, usuario?.tipoTratoCampania ?? null, trato.idTipoTrato).map((t) => ({
+                                valor: t.id,
+                                descripcion: t.descripcion,
+                            }))}
                             onChange={(opcion) => cambiarEdicion({ idTipoTrato: opcion?.valor || null })}
                         />
                         {trato.codCliente && (

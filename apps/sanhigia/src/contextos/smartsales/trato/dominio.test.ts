@@ -2,6 +2,7 @@ import { TratoDetalle, TratoDetalleAPI } from "./diseño.ts";
 import {
     accionGanar,
     accionInicialDesdeTexto,
+    errorCreandoDocumento,
     cambioEstado,
     datosConDireccionUnica,
     datosDocumentoIniciales,
@@ -74,6 +75,11 @@ describe("accionGanar", () => {
 
     test("si el tipo exige pedido y no hay presupuesto, se crea el pedido", () => {
         expect(accionGanar(trato({ exigirgenerarpedido: true }), FARMA)).toBe("crear_pedido");
+    });
+
+    test("si el tipo exige pedido y el trato ya lo tiene, se gana directamente", () => {
+        expect(accionGanar(trato({ exigirgenerarpedido: true, idpedido: 8 }), FARMA)).toBe("ganar");
+        expect(textoBotonGanar(trato({ exigirgenerarpedido: true, idpedido: 8 }), FARMA)).toBe("Ganado");
     });
 
     test("en el resto de casos se gana directamente", () => {
@@ -234,5 +240,20 @@ describe("documentos del trato", () => {
             fechasalida: "2026-10-28",
             sh_ctrlestadoborr: true,
         });
+    });
+});
+
+describe("errorCreandoDocumento", () => {
+    test("muestra el motivo que da el ERP al rechazar el pedido", () => {
+        const error = { nombre: "Error 500", descripcion: "El cliente no está validado en VIES" };
+        expect(errorCreandoDocumento("pedido", error)).toBe("No se ha podido crear el pedido: El cliente no está validado en VIES");
+    });
+
+    test("lee el mensaje de una respuesta JSON y descarta una página HTML", () => {
+        expect(errorCreandoDocumento("presupuesto", { descripcion: '{"tipo": 4, "msg": ["Falta la dirección"]}' })).toBe(
+            "No se ha podido crear el presupuesto: Falta la dirección"
+        );
+        expect(errorCreandoDocumento("pedido", { descripcion: "<html>Server Error</html>" })).toBe("No se ha podido crear el pedido.");
+        expect(errorCreandoDocumento("pedido", null)).toBe("No se ha podido crear el pedido.");
     });
 });

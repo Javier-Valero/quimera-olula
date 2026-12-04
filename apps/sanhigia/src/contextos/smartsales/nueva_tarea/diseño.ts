@@ -24,10 +24,29 @@ export type Motivo = {
     activo: boolean;
 };
 
+// Artículo recomendado de una subfamilia (modelo de recomendación por artículo). La referencia suele ser
+// la de un artículo; a veces es un producto padre (articulos.codpadre), que agrupa variantes.
+// La afinidad por artículo del modelo (score = overallrecscore) no es comparable con la de subfamilia (otra
+// escala, casi siempre "Baja" con sus umbrales) y falta en dos tercios de los artículos: no se muestra. Se
+// ordenan por "indice" (supandnotsuprecindex), que tienen todos. Pendiente de aclarar con quien mantiene el modelo.
+export type ArticuloRecomendado = {
+    referencia: string;
+    descripcion: string;
+    indice: number | null;
+};
+
+export type ArticuloRecomendadoAPI = {
+    parentref: string;
+    articulo: string | null;
+    score: number | null;
+    indice?: number | null;
+};
+
 export type Sugerencia = {
     codSubfamilia: string;
     descripcion: string;
     score: number;
+    articulos: ArticuloRecomendado[];
 };
 
 // Trato de un contacto, sin cliente, desde el que se abre Nueva tarea: la tarea se crea en ese trato

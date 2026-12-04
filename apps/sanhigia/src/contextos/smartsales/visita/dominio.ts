@@ -7,6 +7,7 @@ import {
     accionGanar,
     datosConDireccionUnica,
     datosDocumentoIniciales,
+    errorCreandoDocumento,
     erroresDocumento,
     puedeCrearPresupuesto,
     SIN_DIRECCION,
@@ -296,7 +297,13 @@ export const confirmarDocumentoProceso: ProcesarVisita = async (ctx, payload) =>
     const errores = erroresDocumento(documento.tipo, documento.datos, documento.conDireccion, documento.pideCliente);
     if (errores.length > 0) return { ...ctx, errores };
 
-    const id = await crearDocumentoTrato(documento.tipo, ctx.trato!, documento.datos, (payload as string | null) ?? null);
+    let id: string;
+    try {
+        id = await crearDocumentoTrato(documento.tipo, ctx.trato!, documento.datos, (payload as string | null) ?? null);
+    } catch (error) {
+        // El ERP puede rechazarlo (p. ej. la validación VIES de un cliente UE): se avisa en el diálogo, sin salir.
+        return { ...ctx, errores: [errorCreandoDocumento(documento.tipo, error)] };
+    }
     const conDocumento: ContextoVisita = { ...ctx, documento: null, documentoCreado: { tipo: documento.tipo, id }, errores: [] };
     // Crear el pedido gana el trato: ya no hay que preguntar por su cierre.
     if (documento.tipo === "pedido") return { ...conDocumento, estado: "TERMINADA", tratoCerrado: true };

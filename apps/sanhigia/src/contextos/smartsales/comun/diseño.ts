@@ -16,6 +16,8 @@ export type UsuarioSmartsales = {
     tipoTratoFarma: string | null;
     tipoTratoVentaProducto: string | null;
     tipoTratoTareaUnica: string | null;
+    // Tipo interno de los tratos de las campañas comerciales: no se elige ni se ve fuera de su campaña.
+    tipoTratoCampania: string | null;
     grupo: string | null;
     empresa: number | null;
 };
@@ -26,6 +28,7 @@ export type UsuarioSmartsalesAPI = {
     tratolicenciafarma: number | string | null;
     tratoventaproducto: number | string | null;
     tratotareaunica: number | string | null;
+    tratocampaniacomercial?: number | string | null;
     group: string | null;
     company: number | null;
 };

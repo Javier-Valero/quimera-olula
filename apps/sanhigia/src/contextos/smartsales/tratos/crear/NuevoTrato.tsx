@@ -17,7 +17,7 @@ import { FormularioNuevoContacto } from "../../contacto/crear/FormularioNuevoCon
 import { TipoProducto } from "../../nueva_tarea/diseño.ts";
 import { buscarClientes, buscarProductos, getNombreCliente } from "../../nueva_tarea/infraestructura.ts";
 import { FormularioTrato, TipoTrato } from "../diseño.ts";
-import { debePreguntarAsociar, erroresTrato, tratoParaAPI } from "../dominio.ts";
+import { debePreguntarAsociar, erroresTrato, tiposTratoElegibles, tratoParaAPI } from "../dominio.ts";
 import {
     asociarContactoAgente,
     buscarContactos,
@@ -26,6 +26,7 @@ import {
     getDescripcionProducto,
     getFamilia,
     getFamiliaDeProducto,
+    getPrecioArticuloCliente,
     getPvpArticulo,
     getTiposTrato,
 } from "../infraestructura.ts";
@@ -80,7 +81,12 @@ export const NuevoTrato = () => {
             const [descripcion, valor, familia] = await intentar(() =>
                 Promise.all([
                     getDescripcionProducto(producto.tipo, producto.codigo),
-                    producto.tipo === "articulo" ? getPvpArticulo(producto.codigo) : Promise.resolve(0),
+                    // Con cliente, el precio de su tarifa (como el ERP); sin cliente, el PVP.
+                    producto.tipo !== "articulo"
+                        ? Promise.resolve(0)
+                        : cliente
+                          ? getPrecioArticuloCliente(cliente, producto.codigo)
+                          : getPvpArticulo(producto.codigo),
                     producto.tipo === "familia" ? getFamilia(producto.codigo) : getFamiliaDeProducto(producto.tipo, producto.codigo),
                 ])
             );
@@ -175,7 +181,7 @@ export const NuevoTrato = () => {
                     label="Tipo de trato"
                     nombre="tipo_trato"
                     valor={formulario.idTipoTrato ?? ""}
-                    opciones={tipos.map((t) => ({ valor: t.id, descripcion: t.descripcion }))}
+                    opciones={tiposTratoElegibles(tipos, usuario?.tipoTratoCampania ?? null).map((t) => ({ valor: t.id, descripcion: t.descripcion }))}
                     onChange={(opcion) => cambiar({ idTipoTrato: opcion?.valor || null })}
                 />
 

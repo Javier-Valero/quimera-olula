@@ -1,5 +1,5 @@
 import { FormularioTarea } from "./diseño.ts";
-import { erroresFormulario, opcionesMotivoTarea, sugerenciasVisibles, tareaParaAPI, tituloTarea } from "./dominio.ts";
+import { articulosRecomendados, erroresFormulario, opcionesMotivoTarea, sugerenciasVisibles, tareaParaAPI, tituloTarea } from "./dominio.ts";
 
 const formulario = (datos: Partial<FormularioTarea> = {}): FormularioTarea => ({
     cliente: { codigo: "000123", nombre: "Clínica Dental ABC" },
@@ -83,8 +83,8 @@ describe("tareaParaAPI", () => {
 describe("sugerenciasVisibles", () => {
     test("por defecto solo las de afinidad superior al 70 %", () => {
         const sugerencias = [
-            { codSubfamilia: "A", descripcion: "A", score: 0.92 },
-            { codSubfamilia: "B", descripcion: "B", score: 0.7 },
+            { codSubfamilia: "A", descripcion: "A", score: 0.92, articulos: [] },
+            { codSubfamilia: "B", descripcion: "B", score: 0.7, articulos: [] },
         ];
         expect(sugerenciasVisibles(sugerencias, false).map((s) => s.codSubfamilia)).toEqual(["A"]);
         expect(sugerenciasVisibles(sugerencias, true)).toHaveLength(2);
@@ -107,5 +107,22 @@ describe("opcionesMotivoTarea", () => {
             { valor: "2", descripcion: "Seguimiento (inactivo)" },
         ]);
         expect(opcionesMotivoTarea(todos, "9")).toContainEqual({ valor: "9", descripcion: "Motivo 9 (inactivo)" });
+    });
+});
+
+describe("articulosRecomendados", () => {
+    test("ordenados por el índice del modelo (no por la afinidad, que falta en muchos), sin índice al final", () => {
+        expect(
+            articulosRecomendados([
+                { parentref: "R1", articulo: "Pinza ", score: 0.43, indice: 1.6 },
+                { parentref: "R2", articulo: null, score: null },
+                { parentref: "R3", articulo: "Paños", score: null, indice: 2.1 },
+            ])
+        ).toEqual([
+            { referencia: "R3", descripcion: "Paños", indice: 2.1 },
+            { referencia: "R1", descripcion: "Pinza", indice: 1.6 },
+            { referencia: "R2", descripcion: "R2", indice: null },
+        ]);
+        expect(articulosRecomendados(undefined)).toEqual([]);
     });
 });

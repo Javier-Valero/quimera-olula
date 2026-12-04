@@ -68,6 +68,15 @@ export const getTiposTrato = async (): Promise<TipoTrato[]> => {
     return respuesta.data.map((t) => ({ id: String(t.idtipotrato), descripcion: t.tipo }));
 };
 
+// Precio de un artículo para un cliente, como las líneas de pedido del ERP: el de la tarifa de su grupo de
+// clientes y, si no tiene tarifa o el artículo no está en ella, el PVP (acción clientes.precio_articulo_smartsales).
+export const getPrecioArticuloCliente = async (codCliente: string, referencia: string): Promise<number> => {
+    const respuesta = await LegacyAPI.get<{ pvp: number | null }>(
+        legacyUrl("clientes", { id: codCliente, action: "precio_articulo_smartsales", params: { extra: { referencia } } })
+    );
+    return Number(respuesta.pvp) || 0;
+};
+
 export const getPvpArticulo = async (referencia: string): Promise<number> => {
     const respuesta = await LegacyAPI.get<{ data: { pvp: number | null }[] }>(
         legacyUrl("articulos", { id: referencia, params: { fields: ["referencia", "pvp"] } })

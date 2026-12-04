@@ -1,5 +1,5 @@
 import { fechaIso, textoTipoTarea } from "../comun/dominio.ts";
-import { FormularioTarea, Motivo, NuevaTareaAPI, Sugerencia } from "./diseño.ts";
+import { ArticuloRecomendado, ArticuloRecomendadoAPI, FormularioTarea, Motivo, NuevaTareaAPI, Sugerencia } from "./diseño.ts";
 
 export const MAX_NOTA = 1000;
 export const MAX_TITULO = 100;
@@ -69,3 +69,14 @@ export const opcionesMotivoTarea = (motivos: Motivo[], idActual: string | null =
     const actual = motivos.find((m) => m.id === idActual);
     return [...opciones, { valor: idActual, descripcion: `${actual?.descripcion ?? `Motivo ${idActual}`} (inactivo)` }];
 };
+
+// Artículos recomendados de una subfamilia, de más a menos recomendados según el índice del modelo
+// (supandnotsuprecindex); los que no lo traen, al final.
+export const articulosRecomendados = (productos: ArticuloRecomendadoAPI[] = []): ArticuloRecomendado[] =>
+    productos
+        .map((p) => ({
+            referencia: p.parentref,
+            descripcion: (p.articulo ?? p.parentref).trim(),
+            indice: p.indice === null || p.indice === undefined ? null : Number(p.indice),
+        }))
+        .sort((a, b) => (b.indice ?? -1) - (a.indice ?? -1));

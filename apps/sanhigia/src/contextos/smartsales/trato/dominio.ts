@@ -78,7 +78,8 @@ export const esTratoTareaUnica = (trato: TratoDetalle, tipoTratoTareaUnica: stri
 export const accionGanar = (trato: TratoDetalle, tipoTratoFarma: string | null, tipoTratoTareaUnica: string | null = null): AccionGanar => {
     if (esTratoTareaUnica(trato, tipoTratoTareaUnica)) return "ganar";
     if (esTratoFarma(trato, tipoTratoFarma)) return "licencia";
-    if (!trato.exigirPedido) return "ganar";
+    // Con el pedido ya hecho (asociado, o el trato se reabrió) no se puede crear otro: se gana directamente.
+    if (!trato.exigirPedido || trato.idPedido) return "ganar";
     return trato.idPresupuesto ? "aprobar_presupuesto" : "crear_pedido";
 };
 
@@ -239,3 +240,26 @@ export const licenciaParaAPI = (trato: TratoDetalle, fechas: FechasLicencia) => 
     estado: "Presentada",
     codagente: trato.codAgente,
 });
+
+// Motivo de un error de la API legacy: responde el texto de la excepción (p. ej. la validación del ERP que
+// rechaza un pedido) o, a veces, un JSON con "msg". Una página HTML o un texto vacío no sirven de motivo.
+const motivoErrorLegacy = (error: unknown): string | null => {
+    const descripcion = (error as { descripcion?: unknown } | null)?.descripcion ?? (error instanceof Error ? error.message : null);
+    if (typeof descripcion !== "string") return null;
+    let texto = descripcion.trim();
+    try {
+        const json = JSON.parse(texto) as { msg?: unknown; error?: unknown };
+        const msg = Array.isArray(json.msg) ? json.msg.join(" ") : (json.msg ?? json.error);
+        if (typeof msg === "string") texto = msg.trim();
+    } catch {
+        // No es JSON: es el texto de la excepción.
+    }
+    if (!texto || texto.startsWith("<")) return null;
+    return texto.length > 300 ? `${texto.slice(0, 300)}…` : texto;
+};
+
+export const errorCreandoDocumento = (documento: TipoDocumentoTrato, error: unknown): string => {
+    const nombre = documento === "pedido" ? "el pedido" : "el presupuesto";
+    const motivo = motivoErrorLegacy(error);
+    return motivo ? `No se ha podido crear ${nombre}: ${motivo}` : `No se ha podido crear ${nombre}.`;
+};
