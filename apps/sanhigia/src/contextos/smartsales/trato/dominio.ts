@@ -78,7 +78,8 @@ export const esTratoTareaUnica = (trato: TratoDetalle, tipoTratoTareaUnica: stri
 export const accionGanar = (trato: TratoDetalle, tipoTratoFarma: string | null, tipoTratoTareaUnica: string | null = null): AccionGanar => {
     if (esTratoTareaUnica(trato, tipoTratoTareaUnica)) return "ganar";
     if (esTratoFarma(trato, tipoTratoFarma)) return "licencia";
-    if (!trato.exigirPedido) return "ganar";
+    // Con el pedido ya hecho (asociado, o el trato se reabrió) no se puede crear otro: se gana directamente.
+    if (!trato.exigirPedido || trato.idPedido) return "ganar";
     return trato.idPresupuesto ? "aprobar_presupuesto" : "crear_pedido";
 };
 

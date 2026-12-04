@@ -77,6 +77,11 @@ describe("accionGanar", () => {
         expect(accionGanar(trato({ exigirgenerarpedido: true }), FARMA)).toBe("crear_pedido");
     });
 
+    test("si el tipo exige pedido y el trato ya lo tiene, se gana directamente", () => {
+        expect(accionGanar(trato({ exigirgenerarpedido: true, idpedido: 8 }), FARMA)).toBe("ganar");
+        expect(textoBotonGanar(trato({ exigirgenerarpedido: true, idpedido: 8 }), FARMA)).toBe("Ganado");
+    });
+
     test("en el resto de casos se gana directamente", () => {
         expect(accionGanar(trato(), FARMA)).toBe("ganar");
     });
