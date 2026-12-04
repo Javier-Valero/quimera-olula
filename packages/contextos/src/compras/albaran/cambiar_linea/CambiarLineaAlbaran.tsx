@@ -1,4 +1,5 @@
 import { ArticuloLinea } from "#/compras/comun/componentes/articulo_linea/ArticuloLinea.tsx";
+import { conDecimalesCoste } from "#/compras/comun/dominio.ts";
 import { GrupoIvaProducto } from "#/ventas/comun/componentes/grupo_iva_producto.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
@@ -12,6 +13,7 @@ import { lineaDePedido, metaLineaAlbaran, modeloLineaAlbaran } from "../dominio.
 import { patchLineaAlbaran } from "../infraestructura.ts";
 import "./CambiarLineaAlbaran.css";
 import { LotesLineaAlbaran } from "./LotesLineaAlbaran.tsx";
+import { useTCompras } from "#/compras/i18n/index.ts";
 
 export const CambiarLineaAlbaran = ({
     albaran,
@@ -22,8 +24,10 @@ export const CambiarLineaAlbaran = ({
     linea: LineaAlbaran;
     publicar: EmitirEvento;
 }) => {
+    const t = useTCompras();
     const inicial = useMemo(() => modeloLineaAlbaran(linea), [linea]);
-    const { modelo, uiProps, valido, set } = useModelo(metaLineaAlbaran, inicial);
+    const meta = useMemo(() => conDecimalesCoste(metaLineaAlbaran, "pvpUnitario"), []);
+    const { modelo, uiProps, valido, set } = useModelo(meta, inicial);
 
     const porLotes = linea.porLotes;
 
@@ -47,14 +51,13 @@ export const CambiarLineaAlbaran = ({
         <QModal
             abierto={true}
             nombre="cambiarLineaAlbaranCompra"
-            titulo="Cambiar línea"
+            titulo={t("comun.lineas.cambiar")}
             onCerrar={cancelar}
         >
             <div className="CambiarLineaAlbaran">
                 {lineaDePedido(linea) && (
                     <p className="aviso-linea-pedido">
-                        Esta línea viene de un pedido: cambiar la cantidad reajusta lo
-                        recibido de ese pedido.
+                        {t("albaran.detalle.avisoLineaPedido")}
                     </p>
                 )}
                 <quimera-formulario>
@@ -67,8 +70,8 @@ export const CambiarLineaAlbaran = ({
                         onChange={(cambios) => set({ ...modelo, ...cambios })}
                         bloqueado={lineaDePedido(linea)}
                     />
-                    <QInput label="Cantidad" {...uiProps("cantidad")} soloLectura={porLotes} />
-                    <QInput label="Coste unitario" {...uiProps("pvpUnitario")} />
+                    <QInput label={t("comun.lineas.cantidad")} {...uiProps("cantidad")} soloLectura={porLotes} />
+                    <QInput label={t("comun.lineas.costeUnitario")} {...uiProps("pvpUnitario")} />
 
                     <div className="mostrar-mas-fila">
                         <button
@@ -76,24 +79,24 @@ export const CambiarLineaAlbaran = ({
                             className="mostrar-mas-btn"
                             onClick={() => setMostrarMas((v) => !v)}
                         >
-                            {mostrarMas ? "▲ Menos opciones" : "▼ Más opciones"}
+                            {mostrarMas ? t("comun.lineas.menosOpciones") : t("comun.lineas.masOpciones")}
                         </button>
                     </div>
 
                     {mostrarMas && (
                         <>
-                            <QInput label="% Descuento" {...uiProps("dtoPorcentual")} />
-                            <QInput label="Descuento lineal" {...uiProps("dtoLineal")} />
+                            <QInput label={t("comun.lineas.pctDescuento")} {...uiProps("dtoPorcentual")} />
+                            <QInput label={t("comun.lineas.descuentoLineal")} {...uiProps("dtoLineal")} />
                             <GrupoIvaProducto {...uiProps("grupoIvaProductoId")} />
-                            <QInput label="% IVA" {...uiProps("tipoIva")} soloLectura />
-                            <QInput label="% I.R.P.F." {...uiProps("tipoIrpf")} />
+                            <QInput label={t("comun.lineas.pctIva")} {...uiProps("tipoIva")} soloLectura />
+                            <QInput label={t("comun.lineas.pctIrpf")} {...uiProps("tipoIrpf")} />
                         </>
                     )}
                 </quimera-formulario>
                 {porLotes && <LotesLineaAlbaran albaran={albaran} linea={linea} publicar={publicar} />}
                 <div className="botones maestro-botones">
                     <QBoton onClick={cambiar} deshabilitado={!valido}>
-                        Cambiar
+                        {t("comun.botones.cambiar")}
                     </QBoton>
                 </div>
             </div>

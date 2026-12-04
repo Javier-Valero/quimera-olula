@@ -23,7 +23,9 @@ interface ArticuloProps {
   soloLectura?: boolean;
   /** Solo artículos que se gestionan por lotes (p. ej. al dar de alta un lote). */
   soloPorLotes?: boolean;
-  onChange: (opcion: { valor: string; descripcion: string; datos: TagArticulo } | null) => void;
+  onChange: (
+    opcion: { valor: string; descripcion: string; datos: TagArticulo } | null
+  ) => void;
 }
 
 export const Articulo = ({

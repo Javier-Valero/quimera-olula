@@ -15,6 +15,7 @@ import { MenuFlotante, OpcionMenu } from "../vistas/MenuFlotante.tsx";
 import { QBoton } from "./qboton.tsx";
 import { QIcono } from "./qicono.tsx";
 import "./qtabla.css";
+import { tComponentes } from "../i18n/textos.ts";
 
 type TipoColumna =
   | "texto"
@@ -31,6 +32,8 @@ export type MetaColumna<T extends Entidad> = {
   esTitulo?: boolean;
   tipo?: TipoColumna;
   divisa?: string | ((entidad: T) => string);
+  /** Columna de moneda: decimales máximos si son más que los de la divisa (ver formatearMoneda). */
+  decimales?: number;
   ancho?: string; // Ancho específico para esta columna
   /** Énfasis visual: `destacado` en negrita (cliente, total), `secundario` en gris (código). */
   estilo?: "destacado" | "secundario";
@@ -193,7 +196,8 @@ const CeldaCabecera = <T extends Entidad>({
 const a_string = (
   valor: unknown,
   tipo?: TipoColumna,
-  divisa?: string
+  divisa?: string,
+  decimales?: number
 ): string => {
   let formateado = "";
 
@@ -201,7 +205,7 @@ const a_string = (
 
   if (tipo === "moneda") {
     if (typeof valor === "number" || typeof valor === "string") {
-      formateado = formatearMoneda(valor, divisa ?? "EUR");
+      formateado = formatearMoneda(valor, divisa ?? "EUR", decimales);
     }
   } else if (tipo === "fecha" && typeof valor === "string") {
     formateado = formatearFechaString(valor);
@@ -212,7 +216,7 @@ const a_string = (
   } else if (tipo === "numero" && typeof valor === "number") {
     formateado = valor.toLocaleString("es-ES");
   } else if (typeof valor === "boolean") {
-    formateado = valor ? "Sí" : "No";
+    formateado = valor ? tComponentes("ui.atomos.si") : tComponentes("ui.atomos.no");
   } else if (
     tipo === "fechahora" &&
     valor !== null &&
@@ -226,7 +230,7 @@ const a_string = (
   } else if (typeof valor === "undefined" || valor === null) {
     formateado = "";
   } else {
-    throw new Error(`Tipo de dato desconocido: ${tipo} para valor ${valor}`);
+    throw new Error(tComponentes("ui.atomos.tipoDeDatoDesconocidoTipoPara", { tipo, valor: String(valor) }));
   }
 
   return formateado;
@@ -243,6 +247,7 @@ const fila = <T extends Entidad>(
     render,
     tipo,
     divisa,
+    decimales,
     ancho,
     estilo,
     enlace,
@@ -254,7 +259,8 @@ const fila = <T extends Entidad>(
           a_string(
             entidad[id] as string,
             tipo,
-            resolverDivisa(divisa, entidad as T)
+            resolverDivisa(divisa, entidad as T),
+            decimales
           ));
 
     return (
@@ -334,7 +340,7 @@ const Paginador = (
   return (
     <quimera-tabla-paginacion>
       <span className="paginacion-rango">
-        {desde.toLocaleString("es-ES")}–{hasta.toLocaleString("es-ES")} de{" "}
+        {desde.toLocaleString("es-ES")}–{hasta.toLocaleString("es-ES")}{" "}{tComponentes("ui.atomos.de")}{" "}
         {totalEntidades.toLocaleString("es-ES")}
       </span>
       <QBoton
