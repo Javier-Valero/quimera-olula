@@ -2,6 +2,10 @@ import type { Traduccion } from "@olula/lib/i18n/i18n.ts";
 import type { es } from "./es.ts";
 
 export const en: Traduccion<typeof es> = {
+    albaran_compra: {
+        errorAlAnadirElLote: "Error adding the batch",
+        errorAlQuitarElLote: "Error removing the batch",
+    },
     albaran_venta: {
         errorAlCrearMovimientoDeLote: "Error creating batch movement",
         errorAlBorrarMovimientoDeLote: "Error deleting batch movement",
@@ -389,6 +393,21 @@ export const en: Traduccion<typeof es> = {
         revisarTodosLosLotes: "Review all batches",
         seRecalcularanConSusMovimientosLas: "The quantities of all batches will be recalculated from their movements (in warehouse and, with production, total, used, reserved, to receive, available and status). It may take a while if there are many batches. Continue?",
         revisar: "Review",
+        // Batch creation, record and deletion (H4740).
+        nuevoLote: "New batch",
+        borrar: "Delete",
+        borrarLote: "Delete batch",
+        seguroBorrarLote: "Are you sure you want to delete batch {{id}}? It can only be deleted if it has no stock movements.",
+        elCodigoEsObligatorio: "The code is required",
+        elCodigoAdmiteComoMaximo: "The code can have at most {{maximo}} characters",
+        elArticuloEsObligatorio: "The item is required",
+        elArticuloNoSeGestionaPorLotes: "The item is not batch-tracked",
+        // Only in apps whose batches have a warehouse and an available date (lascunas).
+        fechaDisponible: "Available date",
+        elAlmacenEsObligatorio: "The warehouse is required",
+        errorAlCrearElLote: "Error creating the batch",
+        errorAlGuardarElLote: "Error saving the batch",
+        errorAlBorrarElLote: "Error deleting the batch",
     },
     mapa: {
         mapaDelAlmacen: "Warehouse map",

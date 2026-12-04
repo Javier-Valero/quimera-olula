@@ -47,12 +47,12 @@ const LONGITUD_CODIGO_LOTE = 30;
 
 /** Alta: código y artículo por lotes. `true` o el motivo. */
 export const validarNuevoLote = (nuevo: NuevoLote): string | true => {
-    if (!nuevo.id.trim()) return "El código es obligatorio";
+    if (!nuevo.id.trim()) return tAlmacen("lote.elCodigoEsObligatorio");
     if (nuevo.id.trim().length > LONGITUD_CODIGO_LOTE) {
-        return `El código admite como máximo ${LONGITUD_CODIGO_LOTE} caracteres`;
+        return tAlmacen("lote.elCodigoAdmiteComoMaximo", { maximo: LONGITUD_CODIGO_LOTE });
     }
-    if (!nuevo.sku) return "El artículo es obligatorio";
-    if (nuevo.porLotes === false) return "El artículo no se gestiona por lotes";
+    if (!nuevo.sku) return tAlmacen("lote.elArticuloEsObligatorio");
+    if (nuevo.porLotes === false) return tAlmacen("lote.elArticuloNoSeGestionaPorLotes");
     return true;
 };
 

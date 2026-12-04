@@ -4,6 +4,7 @@ import {
 } from "#/almacen/albaran_compra/infraestructura.ts";
 import { Lote, TagLoteOpcion } from "#/almacen/comun/componentes/Lote.tsx";
 import { extensionLote } from "#/almacen/lote/extension.ts";
+import { useTCompras } from "#/compras/i18n/index.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { ContextoError } from "@olula/lib/contexto.ts";
@@ -33,6 +34,7 @@ export const LotesLineaAlbaran = ({
     linea: LineaAlbaran;
     publicar: EmitirEvento;
 }) => {
+    const t = useTCompras();
     const { intentar } = useContext(ContextoError);
     const [form, setForm] = useState<FormLoteLinea | null>(null);
     const [error, setError] = useState("");
@@ -83,10 +85,10 @@ export const LotesLineaAlbaran = ({
     return (
         <div className="lotes-seccion">
             <div className="lotes-cabecera">
-                <span className="lotes-titulo">Lotes</span>
+                <span className="lotes-titulo">{t("albaran.lotes.titulo")}</span>
                 {!form && (
                     <QBoton tamaño="pequeño" onClick={() => setForm(formLoteLineaVacio())}>
-                        + Añadir lote
+                        {t("albaran.lotes.anadirLote")}
                     </QBoton>
                 )}
             </div>
@@ -94,23 +96,23 @@ export const LotesLineaAlbaran = ({
             {form && (
                 <div className="lotes-formulario">
                     <Lote
-                        label="Lote"
+                        label={t("albaran.lotes.lote")}
                         nombre="lote_elegido"
                         sku={linea.referencia || undefined}
                         valor={form.loteId}
                         permitirNuevo
                         onChange={onEleccion}
                     />
-                    {loteNuevo && <p className="lotes-aviso">Lote nuevo: se dará de alta al añadirlo.</p>}
+                    {loteNuevo && <p className="lotes-aviso">{t("albaran.lotes.loteNuevo")}</p>}
                     <QInput
-                        label="Cantidad"
+                        label={t("albaran.lotes.cantidad")}
                         nombre="nueva_cantidad_lote"
                         valor={form.cantidad}
                         onChange={(valor) => cambiar({ cantidad: valor })}
                     />
                     {loteNuevo && (
                         <QInput
-                            label="Caducidad"
+                            label={t("albaran.lotes.caducidad")}
                             tipo="fecha"
                             nombre="caducidad_lote"
                             valor={form.caducidad}
@@ -123,10 +125,10 @@ export const LotesLineaAlbaran = ({
                     {error && <p className="lotes-error" role="alert">{error}</p>}
                     <div className="lotes-formulario-botones">
                         <QBoton tamaño="pequeño" onClick={anadir} deshabilitado={guardando || !form.loteId}>
-                            {guardando ? "Añadiendo..." : "Añadir"}
+                            {guardando ? t("albaran.lotes.anadiendo") : t("albaran.lotes.anadir")}
                         </QBoton>
                         <QBoton tamaño="pequeño" variante="borde" onClick={cancelar}>
-                            Cancelar
+                            {t("albaran.lotes.cancelar")}
                         </QBoton>
                     </div>
                 </div>
@@ -136,8 +138,8 @@ export const LotesLineaAlbaran = ({
                 <table className="lotes-tabla">
                     <thead>
                         <tr>
-                            <th>Lote</th>
-                            <th className="lotes-num">Cantidad</th>
+                            <th>{t("albaran.lotes.lote")}</th>
+                            <th className="lotes-num">{t("albaran.lotes.cantidad")}</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -148,7 +150,7 @@ export const LotesLineaAlbaran = ({
                                 <td className="lotes-num">{m.cantidad}</td>
                                 <td>
                                     <QBoton tamaño="pequeño" variante="borde" onClick={() => quitar(m)}>
-                                        Borrar
+                                        {t("albaran.lotes.borrar")}
                                     </QBoton>
                                 </td>
                             </tr>
@@ -156,7 +158,7 @@ export const LotesLineaAlbaran = ({
                     </tbody>
                 </table>
             ) : (
-                !form && <p className="lotes-vacio">Sin lotes todavía.</p>
+                !form && <p className="lotes-vacio">{t("albaran.lotes.sinLotes")}</p>
             )}
         </div>
     );

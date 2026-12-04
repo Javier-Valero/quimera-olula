@@ -116,16 +116,16 @@ export const getLotes: GetLotes = async (criteria: Criteria) =>
     RestAPI.getQuery<Lote, LoteApi>(baseUrl, criteria, loteDesdeApi);
 
 export const postLote: PostLote = async (nuevo) => {
-    const respuesta = await RestAPI.post<NuevoLoteApi>(baseUrl, nuevoLoteAApi(nuevo), "Error al crear el lote");
+    const respuesta = await RestAPI.post<NuevoLoteApi>(baseUrl, nuevoLoteAApi(nuevo), tAlmacen("lote.errorAlCrearElLote"));
     return respuesta.id;
 };
 
 export const patchLote: PatchLote = async (id, cambios) => {
-    await RestAPI.patch<CambiosLoteApi>(url(id), cambiosLoteAApi(cambios), "Error al guardar el lote");
+    await RestAPI.patch<CambiosLoteApi>(url(id), cambiosLoteAApi(cambios), tAlmacen("lote.errorAlGuardarElLote"));
 };
 
 export const deleteLote: DeleteLote = async (id) => {
-    await RestAPI.delete(url(id), "Error al borrar el lote");
+    await RestAPI.delete(url(id), tAlmacen("lote.errorAlBorrarElLote"));
 };
 
 export const revisadosDesdeApi = (respuesta: { revisados?: number | string | null } | null | undefined): number =>

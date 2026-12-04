@@ -3,6 +3,10 @@
  * Una rama por módulo; las plantillas llevan `{{dato}}`.
  */
 export const es = {
+    albaran_compra: {
+        errorAlAnadirElLote: "Error al añadir el lote",
+        errorAlQuitarElLote: "Error al quitar el lote",
+    },
     albaran_venta: {
         errorAlCrearMovimientoDeLote: "Error al crear movimiento de lote",
         errorAlBorrarMovimientoDeLote: "Error al borrar movimiento de lote",
@@ -390,6 +394,21 @@ export const es = {
         revisarTodosLosLotes: "Revisar todos los lotes",
         seRecalcularanConSusMovimientosLas: "Se recalcularán con sus movimientos las cantidades de todos los lotes (en almacén y, con producción, total, usada, reservada, por recibir, disponible y estado). Puede tardar si hay muchos lotes. ¿Continuar?",
         revisar: "Revisar",
+        // Alta, ficha y borrado de lotes (H4740).
+        nuevoLote: "Nuevo lote",
+        borrar: "Borrar",
+        borrarLote: "Borrar lote",
+        seguroBorrarLote: "¿Está seguro de que desea borrar el lote {{id}}? Solo se puede si no tiene movimientos de stock.",
+        elCodigoEsObligatorio: "El código es obligatorio",
+        elCodigoAdmiteComoMaximo: "El código admite como máximo {{maximo}} caracteres",
+        elArticuloEsObligatorio: "El artículo es obligatorio",
+        elArticuloNoSeGestionaPorLotes: "El artículo no se gestiona por lotes",
+        // Solo en las apps cuyos lotes tienen almacén y fecha disponible (lascunas).
+        fechaDisponible: "Fecha disponible",
+        elAlmacenEsObligatorio: "El almacén es obligatorio",
+        errorAlCrearElLote: "Error al crear el lote",
+        errorAlGuardarElLote: "Error al guardar el lote",
+        errorAlBorrarElLote: "Error al borrar el lote",
     },
     mapa: {
         mapaDelAlmacen: "Mapa del almacén",

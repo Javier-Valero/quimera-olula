@@ -1,3 +1,4 @@
+import { tAlmacen } from "#/almacen/i18n/index.ts";
 import { Lote, NuevoLote } from "#/almacen/lote/diseño.ts";
 import { metaLote, metaNuevoLote, validarNuevoLote } from "#/almacen/lote/dominio.ts";
 import { MetaModelo } from "@olula/lib/dominio.ts";
@@ -7,18 +8,17 @@ import { MetaModelo } from "@olula/lib/dominio.ts";
  * NULL) y tiene la fecha en que estará disponible.
  */
 
-const ALMACEN_OBLIGATORIO = "El almacén es obligatorio";
 
 /** Alta: lo de la base y, además, el almacén. `true` o el motivo. */
 export const validarNuevoLoteLascunas = (nuevo: NuevoLote): string | true => {
     const base = validarNuevoLote(nuevo);
     if (base !== true) return base;
-    return nuevo.almacenId ? true : ALMACEN_OBLIGATORIO;
+    return nuevo.almacenId ? true : tAlmacen("lote.elAlmacenEsObligatorio");
 };
 
 /** Ficha: no se puede dejar sin almacén. */
 export const validarLoteLascunas = (lote: Lote): string | true =>
-    lote.almacenId ? true : ALMACEN_OBLIGATORIO;
+    lote.almacenId ? true : tAlmacen("lote.elAlmacenEsObligatorio");
 
 export const metaNuevoLoteLascunas: MetaModelo<NuevoLote> = {
     ...metaNuevoLote,

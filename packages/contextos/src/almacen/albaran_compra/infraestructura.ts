@@ -1,4 +1,5 @@
 import { RestAPI } from "@olula/lib/api/rest_api.js";
+import { tAlmacen } from "../i18n/index.ts";
 import {
     NuevoMovimientoLoteCompra,
     PostBorrarMovimientoLoteCompra,
@@ -26,7 +27,7 @@ export const postCrearMovimientoLoteCompra: PostCrearMovimientoLoteCompra = asyn
     await RestAPI.patch(
         `${baseUrl}/${albaranId}/linea/${lineaId}/crear_movimiento_lote`,
         nuevoMovimientoLoteCompraAApi(movimiento),
-        "Error al añadir el lote"
+        tAlmacen("albaran_compra.errorAlAnadirElLote")
     );
 };
 
@@ -34,6 +35,6 @@ export const postBorrarMovimientoLoteCompra: PostBorrarMovimientoLoteCompra = as
     await RestAPI.patch(
         `${baseUrl}/${albaranId}/linea/${lineaId}/borrar_movimiento_lote`,
         { movimiento_id: movimientoId },
-        "Error al quitar el lote"
+        tAlmacen("albaran_compra.errorAlQuitarElLote")
     );
 };
